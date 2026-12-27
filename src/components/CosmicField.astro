@@ -1,0 +1,412 @@
+---
+/**
+ * Cosmic hero background — astrophysics mood, no wireframe geometry:
+ *
+ * - parallax starfield (3 depth layers) with twinkle + soft glow halos
+ * - mouse "stirs" pixel stardust: a pi.dev-inspired drawing trail, but
+ *   restricted to the brand palette (teal / sage / starlight)
+ * - click = nova: soft expanding light flash + radial dust burst
+ * - occasional shooting stars with gradient trails
+ *
+ * Perf: DPR capped at 2, dust capped at 240, max 2 meteors; the loop pauses
+ * when the hero is off-screen or the tab is hidden. prefers-reduced-motion
+ * renders a single static starfield.
+ */
+---
+
+<canvas
+	data-cosmic-field
+	class="pointer-events-none absolute inset-0 h-full w-full"
+	aria-hidden="true"
+></canvas>
+
+<script>
+	interface Star {
+		x: number;
+		y: number;
+		r: number;
+		depth: number;
+		baseAlpha: number;
+		phase: number;
+		speed: number;
+		bright: boolean;
+		tint: number;
+	}
+
+	interface Dust {
+		x: number;
+		y: number;
+		vx: number;
+		vy: number;
+		size: number;
+		life: number;
+		maxLife: number;
+		color: string;
+	}
+
+	interface Meteor {
+		x: number;
+		y: number;
+		vx: number;
+		vy: number;
+		life: number;
+	}
+
+	interface Flash {
+		x: number;
+		y: number;
+		r: number;
+		alpha: number;
+	}
+
+	function initCosmicField(canvas: HTMLCanvasElement) {
+		const context = canvas.getContext('2d');
+		if (!context) return;
+		const ctx: CanvasRenderingContext2D = context;
+
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let width = 0;
+		let height = 0;
+		let stars: Star[] = [];
+		let dust: Dust[] = [];
+		let meteors: Meteor[] = [];
+		let flashes: Flash[] = [];
+		let nextMeteorAt = performance.now() + 2500;
+		let raf = 0;
+		let running = false;
+
+		const mouse = { x: -9999, y: -9999, active: false };
+		let dragging = false;
+		const parallax = { x: 0, y: 0, targetX: 0, targetY: 0 };
+		const lastSpawn = { x: -9999, y: -9999 };
+
+		const colors = { accent: '#58bdb7', secondary: '#9cc5a1', starlight: '#e7ede9' };
+		let lightMode = false;
+
+		function hexToRgb(hex: string): [number, number, number] {
+			const clean = hex.trim().replace('#', '');
+			const full =
+				clean.length === 3
+					? clean
+							.split('')
+							.map((c) => c + c)
+							.join('')
+					: clean;
+			const num = parseInt(full, 16);
+			if (Number.isNaN(num)) return [255, 255, 255];
+			return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+		}
+
+		function rgba(hex: string, alpha: number) {
+			const [r, g, b] = hexToRgb(hex);
+			return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`;
+		}
+
+		function readColors() {
+			const styles = getComputedStyle(document.documentElement);
+			colors.accent = styles.getPropertyValue('--accent').trim() || colors.accent;
+			colors.secondary = styles.getPropertyValue('--secondary').trim() || colors.secondary;
+			colors.starlight = styles.getPropertyValue('--foreground').trim() || colors.starlight;
+			lightMode = document.documentElement.dataset.theme !== 'dark';
+		}
+
+		function starAlpha() {
+			return (0.25 + Math.random() * 0.55) * (lightMode ? 0.5 : 1);
+		}
+
+		function seed() {
+			const count = Math.min(240, Math.max(90, Math.round((width * height) / 6500)));
+			stars = Array.from({ length: count }, () => {
+				const depth = 0.3 + Math.random() * 0.7;
+				return {
+					x: Math.random() * width,
+					y: Math.random() * height,
+					r: (0.4 + Math.random() * 1.1) * (0.6 + depth * 0.7),
+					depth,
+					baseAlpha: starAlpha(),
+					phase: Math.random() * Math.PI * 2,
+					speed: 0.4 + Math.random() * 1.4,
+					bright: Math.random() < 0.06,
+					tint: Math.random(),
+				};
+			});
+		}
+
+		function resize() {
+			const rect = canvas.getBoundingClientRect();
+			if (rect.width === 0 || rect.height === 0) return;
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas.width = Math.round(rect.width * dpr);
+			canvas.height = Math.round(rect.height * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			width = rect.width;
+			height = rect.height;
+			seed();
+		}
+
+		function spawnDust(x: number, y: number, count: number, burst: boolean) {
+			for (let i = 0; i < count; i++) {
+				if (dust.length > 240) dust.shift();
+				const angle = Math.random() * Math.PI * 2;
+				const speed = burst ? 1.4 + Math.random() * 3.4 : 0.12 + Math.random() * 0.45;
+				const roll = Math.random();
+				const color = roll < 0.55 ? colors.accent : roll < 0.85 ? colors.secondary : colors.starlight;
+				dust.push({
+					x: x + (Math.random() - 0.5) * 8,
+					y: y + (Math.random() - 0.5) * 8,
+					vx: Math.cos(angle) * speed,
+					vy: Math.sin(angle) * speed - (burst ? 0 : 0.08),
+					size: 2 + Math.random() * 2.5,
+					life: 0,
+					maxLife: burst ? 50 + Math.random() * 40 : 70 + Math.random() * 60,
+					color,
+				});
+			}
+		}
+
+		function physics() {
+			// eased parallax (stars drift opposite the cursor)
+			parallax.x += (parallax.targetX - parallax.x) * 0.06;
+			parallax.y += (parallax.targetY - parallax.y) * 0.06;
+
+			for (let i = dust.length - 1; i >= 0; i--) {
+				const p = dust[i];
+				if (mouse.active) {
+					const dx = p.x - mouse.x;
+					const dy = p.y - mouse.y;
+					const d = Math.hypot(dx, dy);
+					if (d < 140 && d > 0.01) {
+						// tangential stir + slight push away — swirling space dust
+						const f = (1 - d / 140) * 0.05;
+						p.vx += (-dy / d) * f + (dx / d) * f * 0.4;
+						p.vy += (dx / d) * f + (dy / d) * f * 0.4;
+					}
+				}
+				p.vx *= 0.985;
+				p.vy *= 0.985;
+				p.x += p.vx;
+				p.y += p.vy;
+				p.life++;
+				if (p.life >= p.maxLife) dust.splice(i, 1);
+			}
+
+			for (let i = flashes.length - 1; i >= 0; i--) {
+				const f = flashes[i];
+				f.r += 11;
+				f.alpha *= 0.88;
+				if (f.alpha < 0.02) flashes.splice(i, 1);
+			}
+
+			const now = performance.now();
+			if (now > nextMeteorAt && meteors.length < 2) {
+				const fromLeft = Math.random() < 0.5;
+				const speed = 9 + Math.random() * 5;
+				const angle = (20 + Math.random() * 20) * (Math.PI / 180);
+				meteors.push({
+					x: fromLeft ? Math.random() * width * 0.4 : width - Math.random() * width * 0.4,
+					y: Math.random() * height * 0.35,
+					vx: fromLeft ? Math.cos(angle) * speed : -Math.cos(angle) * speed,
+					vy: Math.sin(angle) * speed,
+					life: 0,
+				});
+				nextMeteorAt = now + 5000 + Math.random() * 6000;
+			}
+			for (let i = meteors.length - 1; i >= 0; i--) {
+				const m = meteors[i];
+				m.x += m.vx;
+				m.y += m.vy;
+				m.life++;
+				if (m.x < -140 || m.x > width + 140 || m.y > height + 140 || m.life > 140) {
+					meteors.splice(i, 1);
+				}
+			}
+		}
+
+		function draw(t: number) {
+			ctx.clearRect(0, 0, width, height);
+
+			// starfield with parallax + twinkle
+			for (const s of stars) {
+				const px = s.x + parallax.x * s.depth;
+				const py = s.y + parallax.y * s.depth;
+				const twinkle = reducedMotion ? 1 : 0.65 + 0.35 * Math.sin(t * 0.001 * s.speed + s.phase);
+				const alpha = s.baseAlpha * twinkle * (lightMode ? 0.6 : 1);
+				const tint = s.tint < 0.6 ? colors.starlight : s.tint < 0.82 ? colors.accent : colors.secondary;
+
+				if (s.bright) {
+					const halo = s.r * 6;
+					const glow = ctx.createRadialGradient(px, py, 0, px, py, halo);
+					glow.addColorStop(0, rgba(tint, alpha * 0.5));
+					glow.addColorStop(1, rgba(tint, 0));
+					ctx.fillStyle = glow;
+					ctx.fillRect(px - halo, py - halo, halo * 2, halo * 2);
+				}
+
+				ctx.fillStyle = rgba(tint, alpha);
+				ctx.beginPath();
+				ctx.arc(px, py, s.r, 0, Math.PI * 2);
+				ctx.fill();
+			}
+
+			// cursor glow — a soft headlight in the dark
+			if (mouse.active && !reducedMotion) {
+				const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 220);
+				glow.addColorStop(0, rgba(colors.accent, lightMode ? 0.06 : 0.09));
+				glow.addColorStop(1, rgba(colors.accent, 0));
+				ctx.fillStyle = glow;
+				ctx.fillRect(mouse.x - 220, mouse.y - 220, 440, 440);
+			}
+
+			// nova flashes (soft light, not geometric rings)
+			for (const f of flashes) {
+				const glow = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+				glow.addColorStop(0, rgba(colors.starlight, f.alpha * 0.3));
+				glow.addColorStop(0.6, rgba(colors.accent, f.alpha * 0.15));
+				glow.addColorStop(1, rgba(colors.accent, 0));
+				ctx.fillStyle = glow;
+				ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+			}
+
+			// pixel stardust — crisp squares, brand palette only
+			for (const p of dust) {
+				const fade = 1 - p.life / p.maxLife;
+				ctx.fillStyle = rgba(p.color, fade * 0.85);
+				ctx.fillRect(p.x, p.y, p.size, p.size);
+			}
+
+			// shooting stars
+			for (const m of meteors) {
+				const tailX = m.x - m.vx * 9;
+				const tailY = m.y - m.vy * 9;
+				const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+				grad.addColorStop(0, rgba(colors.starlight, 0.9));
+				grad.addColorStop(0.3, rgba(colors.accent, 0.5));
+				grad.addColorStop(1, rgba(colors.accent, 0));
+				ctx.strokeStyle = grad;
+				ctx.lineWidth = 1.6;
+				ctx.beginPath();
+				ctx.moveTo(m.x, m.y);
+				ctx.lineTo(tailX, tailY);
+				ctx.stroke();
+
+				ctx.fillStyle = rgba(colors.starlight, 0.95);
+				ctx.beginPath();
+				ctx.arc(m.x, m.y, 1.6, 0, Math.PI * 2);
+				ctx.fill();
+			}
+		}
+
+		function step(t: number) {
+			physics();
+			draw(t);
+			raf = requestAnimationFrame(step);
+		}
+
+		function start() {
+			if (running || reducedMotion) return;
+			running = true;
+			raf = requestAnimationFrame(step);
+		}
+
+		function stop() {
+			running = false;
+			cancelAnimationFrame(raf);
+		}
+
+		function pointerPosition(event: PointerEvent) {
+			const rect = canvas.getBoundingClientRect();
+			return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+		}
+
+		window.addEventListener(
+			'pointermove',
+			(event) => {
+				const { x, y } = pointerPosition(event);
+				mouse.x = x;
+				mouse.y = y;
+				mouse.active = x > -60 && x < width + 60 && y > -60 && y < height + 60;
+
+				if (!mouse.active || reducedMotion) return;
+
+				// parallax target: stars drift opposite the cursor
+				parallax.targetX = -((x - width / 2) / width) * 26;
+				parallax.targetY = -((y - height / 2) / height) * 18;
+
+				// stardust is drawn only while dragging (pointer held down)
+				if (dragging) {
+					const dist = Math.hypot(x - lastSpawn.x, y - lastSpawn.y);
+					if (dist > 9) {
+						spawnDust(x, y, 1 + Math.floor(Math.random() * 2), false);
+						lastSpawn.x = x;
+						lastSpawn.y = y;
+					}
+				}
+			},
+			{ passive: true }
+		);
+
+		window.addEventListener(
+			'pointerdown',
+			(event) => {
+				dragging = true;
+				if (reducedMotion) return;
+				const { x, y } = pointerPosition(event);
+				if (x < 0 || x > width || y < 0 || y > height) return;
+				spawnDust(x, y, 30, true);
+				flashes.push({ x, y, r: 10, alpha: 0.9 });
+			},
+			{ passive: true }
+		);
+
+		const endDrag = () => {
+			dragging = false;
+		};
+		window.addEventListener('pointerup', endDrag);
+		window.addEventListener('pointercancel', endDrag);
+
+		window.addEventListener('blur', () => {
+			mouse.active = false;
+			dragging = false;
+		});
+
+		document.addEventListener('pointerleave', () => {
+			mouse.active = false;
+			parallax.targetX = 0;
+			parallax.targetY = 0;
+		});
+
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) stop();
+			else start();
+		});
+
+		new ResizeObserver(() => {
+			resize();
+			if (reducedMotion) draw(performance.now());
+		}).observe(canvas.parentElement ?? canvas);
+
+		new IntersectionObserver(
+			(entries) => {
+				if (entries[0]?.isIntersecting) start();
+				else stop();
+			},
+			{ threshold: 0 }
+		).observe(canvas);
+
+		new MutationObserver(() => {
+			readColors();
+			// keep positions, refresh per-theme brightness
+			for (const s of stars) s.baseAlpha = starAlpha();
+			if (reducedMotion) draw(performance.now());
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+		readColors();
+		resize();
+		draw(performance.now());
+		start();
+	}
+
+	const field = document.querySelector('[data-cosmic-field]');
+	if (field instanceof HTMLCanvasElement) initCosmicField(field);
+</script>

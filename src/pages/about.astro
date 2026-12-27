@@ -1,0 +1,27 @@
+---
+import { site } from '../consts';
+
+const target = '/#about';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta http-equiv="refresh" content={`0; url=${target}`} />
+		<link rel="canonical" href={`${site.url}${target}`} />
+		<title>Redirecting… · Kevelopment</title>
+		<style>
+			body {
+				font-family: system-ui, sans-serif;
+				display: grid;
+				place-items: center;
+				min-height: 100vh;
+				margin: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<p>Redirecting to <a href={target}>Kevelopment — About</a>…</p>
+	</body>
+</html>

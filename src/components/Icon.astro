@@ -1,0 +1,34 @@
+---
+import * as simpleIcons from 'simple-icons';
+import { localIcons } from './localIcons';
+
+interface Props {
+	/** simple-icons slug (e.g. `React` → `siReact`) or a localIcons key (e.g. `Java`) */
+	name: string;
+	title?: string;
+	class?: string;
+}
+
+const { name, title, class: className = 'h-6 w-6' } = Astro.props;
+
+// localIcons first: some brand marks were removed from simple-icons upstream
+// (AWS, LinkedIn, Playwright) or never existed there (Java).
+const icon =
+	localIcons[name] ??
+	(simpleIcons as unknown as Record<string, { path: string; title: string } | undefined>)[
+		`si${name}`
+	];
+
+if (!icon) throw new Error(`Unknown icon name: "${name}"`);
+---
+
+<svg
+	viewBox={('viewBox' in icon && icon.viewBox) || '0 0 24 24'}
+	fill="currentColor"
+	class={className}
+	role="img"
+	aria-label={title ?? icon.title}
+>
+	<title>{title ?? icon.title}</title>
+	<path d={icon.path} />
+</svg>

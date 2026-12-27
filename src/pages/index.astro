@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
+import Experience from '../components/sections/Experience.astro';
+import Skills from '../components/sections/Skills.astro';
+import Portfolio from '../components/sections/Portfolio.astro';
+import Contact from '../components/sections/Contact.astro';
+---
+
+<Base bareHeader>
+	<Hero />
+
+	<!-- placeholder band until the "AI-native developer" copy pass — replaces the old keyword marquee -->
+	<div class="relative border-y border-line/60 bg-surface/40 py-5 backdrop-blur-md">
+		<p
+			class="mx-auto max-w-6xl px-4 text-center font-mono text-[11px] uppercase tracking-[0.22em] text-muted sm:text-xs"
+		>
+			<span class="font-semibold text-accent">AI-native software engineer</span>
+			<span class="mx-2 opacity-50">·</span>
+			ideas → polished products
+			<span class="mx-2 opacity-50">·</span>
+			zero AI slop
+		</p>
+	</div>
+
+	<About />
+	<Experience />
+	<Skills />
+	<Portfolio />
+	<Contact />
+</Base>

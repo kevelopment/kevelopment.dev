@@ -1,0 +1,340 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/space-grotesk/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
+/* class-based dark mode driven by [data-theme] on <html> */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+	--color-background: var(--background);
+	--color-surface: var(--surface);
+	--color-elevated: var(--elevated);
+	--color-foreground: var(--foreground);
+	--color-muted: var(--muted);
+	--color-line: var(--line);
+	--color-accent: var(--accent);
+	--color-accent-strong: var(--accent-strong);
+	--color-accent-soft: var(--accent-soft);
+	--color-secondary: var(--secondary);
+
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* cross-document view transitions (Chrome/Edge/Safari; ignored elsewhere) */
+@view-transition {
+	navigation: auto;
+}
+
+:root {
+	color-scheme: light;
+	--background: #f4f7f5;
+	--surface: #fbfcfb;
+	--elevated: #f2f6f3;
+	--foreground: #1c2724;
+	--muted: #55665f;
+	--line: #dde5e1;
+	--accent: #216869;
+	--accent-strong: #174f50;
+	--accent-soft: #dcebe8;
+	--secondary: #49a078;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--background: #0d1412;
+	--surface: #151f1c;
+	--elevated: #1a2622;
+	--foreground: #e7ede9;
+	--muted: #9aaba2;
+	--line: #253330;
+	--accent: #58bdb7;
+	--accent-strong: #7fd4ce;
+	--accent-soft: #14312e;
+	--secondary: #9cc5a1;
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		background-color: var(--background);
+		color: var(--foreground);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	::selection {
+		background-color: var(--accent);
+		color: var(--background);
+	}
+
+	section[id] {
+		scroll-margin-top: 5.5rem;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+}
+
+@layer components {
+	/* subtle film grain over the whole page */
+	.grain::after {
+		content: '';
+		pointer-events: none;
+		position: fixed;
+		inset: 0;
+		z-index: 80;
+		opacity: 0.035;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	}
+
+	/* liquid glass: translucent panel with blur, saturation boost and a
+	   specular top edge — used for the header and all content panels */
+	.glass {
+		background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+		border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+		backdrop-filter: blur(18px) saturate(1.6);
+		-webkit-backdrop-filter: blur(18px) saturate(1.6);
+		box-shadow:
+			inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+			0 16px 48px -20px rgb(0 0 0 / 0.35);
+	}
+
+	/* quieter glass for text-heavy panels: translucent but contrast-safe
+	   (2027 guidance: liquid glass belongs to the navigation layer) */
+	.glass-quiet {
+		background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+		border: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+		backdrop-filter: blur(10px) saturate(1.2);
+		-webkit-backdrop-filter: blur(10px) saturate(1.2);
+		box-shadow:
+			inset 0 1px 0 0 rgb(255 255 255 / 0.05),
+			0 12px 36px -24px rgb(0 0 0 / 0.3);
+	}
+
+	/* header: transparent over the hero until scrolled (home page) */
+	.site-header {
+		transition:
+			background-color 0.3s ease,
+			border-color 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+
+	.site-header.scrolled {
+		background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+		border-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+		backdrop-filter: blur(18px) saturate(1.6);
+		-webkit-backdrop-filter: blur(18px) saturate(1.6);
+		box-shadow:
+			inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+			0 12px 32px -20px rgb(0 0 0 / 0.4);
+	}
+
+	@keyframes gradient-pan {
+		to {
+			background-position: 200% center;
+		}
+	}
+
+	.text-gradient-animated {
+		background-image: linear-gradient(
+			100deg,
+			var(--accent) 0%,
+			var(--secondary) 35%,
+			var(--accent) 70%,
+			var(--secondary) 100%
+		);
+		background-size: 200% auto;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: gradient-pan 8s linear infinite;
+	}
+
+	/* variable-font kinetic type: the hero gradient breathes through
+	   Space Grotesk's weight axis (300–700) */
+	@keyframes wght-breathe {
+		0%,
+		100% {
+			font-variation-settings: 'wght' 700;
+		}
+		50% {
+			font-variation-settings: 'wght' 480;
+		}
+	}
+
+	.text-gradient-animated.text-breathe {
+		animation:
+			gradient-pan 8s linear infinite,
+			wght-breathe 7s ease-in-out infinite;
+	}
+
+	@keyframes orb-drift {
+		0%,
+		100% {
+			transform: translate(0, 0) scale(1);
+		}
+		33% {
+			transform: translate(40px, -30px) scale(1.08);
+		}
+		66% {
+			transform: translate(-30px, 25px) scale(0.94);
+		}
+	}
+
+	.orb {
+		animation: orb-drift 18s ease-in-out infinite;
+	}
+
+	/* infinite keyword marquee */
+	@keyframes marquee-x {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+
+	.marquee-track {
+		display: flex;
+		width: max-content;
+		animation: marquee-x 36s linear infinite;
+	}
+
+	.marquee:hover .marquee-track {
+		animation-play-state: paused;
+	}
+
+	/* scroll cue under the hero */
+	@keyframes scroll-cue {
+		0% {
+			transform: scaleY(0);
+			transform-origin: top;
+		}
+		45% {
+			transform: scaleY(1);
+			transform-origin: top;
+		}
+		55% {
+			transform: scaleY(1);
+			transform-origin: bottom;
+		}
+		100% {
+			transform: scaleY(0);
+			transform-origin: bottom;
+		}
+	}
+
+	.scroll-cue {
+		animation: scroll-cue 2.2s ease-in-out infinite;
+	}
+
+	/* scroll reveal (class toggled by a tiny IntersectionObserver).
+	   Hidden state is gated behind html.js so content stays visible without JS. */
+	html.js .reveal {
+		opacity: 0;
+		transform: translateY(18px);
+		transition:
+			opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+			transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	html.js .reveal.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	/* legal pages */
+	.legal {
+		line-height: 1.75;
+		overflow-wrap: break-word;
+	}
+
+	.legal h1 {
+		font-family: var(--font-display);
+		font-size: 2rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		margin: 0 0 1.5rem;
+	}
+
+	.legal h2 {
+		font-family: var(--font-display);
+		font-size: 1.375rem;
+		font-weight: 600;
+		margin: 2.75rem 0 1rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.legal h3 {
+		font-family: var(--font-display);
+		font-size: 1.125rem;
+		font-weight: 600;
+		margin: 2rem 0 0.75rem;
+	}
+
+	.legal p {
+		margin: 1rem 0;
+		color: var(--foreground);
+	}
+
+	.legal a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.legal a:hover {
+		color: var(--accent-strong);
+	}
+
+	.legal ul {
+		list-style: disc;
+		padding-left: 1.5rem;
+		margin: 1rem 0;
+	}
+
+	.legal li {
+		margin: 0.375rem 0;
+	}
+
+	.legal strong {
+		font-weight: 600;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	html.js .reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	.orb,
+	.marquee-track,
+	.text-gradient-animated,
+	.text-gradient-animated.text-breathe,
+	.scroll-cue {
+		animation: none;
+	}
+
+	.text-gradient-animated {
+		background-image: none;
+		-webkit-background-clip: initial;
+		background-clip: initial;
+		color: var(--accent);
+	}
+}
