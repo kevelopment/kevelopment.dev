@@ -18,9 +18,9 @@ export const experience: ExperienceEntry[] = [
 		period: '03/2021 — Present',
 		current: true,
 		paragraphs: [
-			'As a results-driven freelance software and web developer, I transform digital landscapes with cutting-edge frontend solutions. With deep expertise in modern frameworks, I craft seamless, engaging user experiences that resonate with today’s design principles.',
+			'As a freelance AI-native software engineer, I bring ideas to life with modern tools & AI — from mobile to frontend to backend. With deep expertise in modern frameworks, I craft engaging user experiences that feel polished and premium.',
 			'My unique value proposition: I navigate frontend and backend realms alike. On the frontend, I harness React to build dynamic, responsive interfaces — backed by rigorous testing methodologies, including end-to-end and visual regression testing, to keep applications durable and performant. On the backend, I leverage NestJS and Spring Boot with state-of-the-art database foundations, empowering me to architect and maintain scalable infrastructures.',
-			'With a proven track record of successful projects, I bring experience and innovation to every client engagement. Elevate your digital presence with a freelance developer who excels in user-interface design while seamlessly managing application scalability — let’s bring your vision to life, one line of code at a time.',
+			'With a proven track record across client engagements, I pair fast, AI-assisted development with good taste: spotting papercuts, fixing bugs, elevating user interfaces while keeping applications scalable.',
 		],
 	},
 	{
