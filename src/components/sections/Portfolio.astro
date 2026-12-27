@@ -14,13 +14,11 @@ import { projects } from '../../data/projects';
 	<div class="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
 		<SectionHeading index="04" kicker="Portfolio" title="What products, projects & partners have I supported?" center />
 
-		<div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+		<div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{
-				projects.map((project, i) => (
+				projects.map((project) => (
 					<article
-						class={`reveal glass-quiet group flex flex-col overflow-hidden rounded-3xl transition duration-300 ease-spring hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/10 ${
-							i < 2 ? 'sm:col-span-2 lg:col-span-3' : 'lg:col-span-2'
-						}`}
+						class="reveal glass-quiet group flex flex-col overflow-hidden rounded-3xl transition duration-300 ease-spring hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/10"
 					>
 						<div class="relative overflow-hidden">
 							{project.homepage ? (
@@ -92,7 +90,7 @@ import { projects } from '../../data/projects';
 
 			<a
 				href="#contact"
-				class="reveal glass group flex flex-col items-center justify-center gap-2 rounded-3xl border-dashed border-accent/40 px-6 py-10 text-center transition duration-300 ease-spring hover:-translate-y-1 hover:border-accent/70 sm:col-span-2 lg:col-span-6"
+				class="reveal glass group flex flex-col items-center justify-center gap-2 rounded-3xl border-dashed border-accent/40 px-6 py-10 text-center transition duration-300 ease-spring hover:-translate-y-1 hover:border-accent/70 sm:col-span-2"
 			>
 				<span class="font-mono text-xs uppercase tracking-[0.25em] text-muted">Next project?</span>
 				<span class="font-display text-2xl font-semibold tracking-tight text-balance">
