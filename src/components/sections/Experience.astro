@@ -48,13 +48,13 @@ const nodeStyles = [
 			<svg class="traj-trail" aria-hidden="true">
 				<defs>
 					<linearGradient id="traj-gradient" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stop-color="var(--accent)" stop-opacity=".55" />
+						<stop offset="0" stop-color="var(--accent)" stop-opacity=".48" />
 						<stop offset="1" stop-color="var(--foreground)" stop-opacity=".14" />
 					</linearGradient>
 					<linearGradient id="traj-band-gradient" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stop-color="var(--accent)" stop-opacity=".3" />
-						<stop offset=".5" stop-color="var(--accent)" stop-opacity=".12" />
-						<stop offset="1" stop-color="var(--foreground)" stop-opacity=".05" />
+						<stop offset="0" stop-color="var(--accent)" stop-opacity=".22" />
+						<stop offset=".5" stop-color="var(--accent)" stop-opacity=".09" />
+						<stop offset="1" stop-color="var(--foreground)" stop-opacity=".04" />
 					</linearGradient>
 					<!-- soft star dots: radial falloff instead of hard edges,
 					     mirroring the CosmicField starfield's look -->
@@ -89,7 +89,7 @@ const nodeStyles = [
 				<!-- band unclipped: the opaque planets paint over it, so the
 				     galaxy flows behind them instead of being cut around them -->
 				<path class="traj-band" d="" fill="url(#traj-band-gradient)" filter="url(#traj-blur-lg)" />
-				<path class="traj-band" d="" fill="url(#traj-band-gradient)" opacity=".3" filter="url(#traj-blur-md)" />
+				<path class="traj-band" d="" fill="url(#traj-band-gradient)" opacity=".22" filter="url(#traj-blur-md)" />
 				<g clip-path="url(#traj-clip)">
 					<path class="traj-line" d="" fill="none" stroke="url(#traj-gradient)" stroke-width="1.5" stroke-linecap="round" pathLength="1" />
 					<g class="traj-stars"></g>
@@ -405,8 +405,8 @@ const nodeStyles = [
 			// at the present, narrowing toward the origin — blurred so the side
 			// edges dissolve into the dust instead of cutting
 			var narrow = window.matchMedia('(max-width: 639px)').matches;
-			var wTop = (narrow ? 36 : 52) / 2;
-			var wBot = (narrow ? 14 : 16) / 2;
+			var wTop = (narrow ? 28 : 40) / 2;
+			var wBot = 6;
 			var steps = 28;
 			var leftPts = [];
 			var rightPts = [];
@@ -496,14 +496,14 @@ const nodeStyles = [
 			}
 			var s;
 			for (s = 8 + Math.random() * 10; s < length; s += 9 + Math.random() * 14) {
-				dustStar(s, 17 - 8 * (s / length), false);
+				dustStar(s, 13 - 6 * (s / length), false);
 			}
 			for (s = 60 + Math.random() * 60; s < length; s += 120 + Math.random() * 90) {
 				dustStar(s, 6, true);
 			}
 			// stray particles drifting off the plane dissolve its silhouette
 			for (s = 40 + Math.random() * 50; s < length; s += 50 + Math.random() * 80) {
-				dustStar(s, 24 + Math.random() * 12, false);
+				dustStar(s, 18 + Math.random() * 10, false);
 			}
 
 			// beacon stars drifting between the stops, parked off the core
