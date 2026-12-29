@@ -71,6 +71,8 @@ R1 → R2 → R5/R6/R7 (typography batch) → R3/R4 → R8–R10 → R11–R17 �
 | C2 | ✅ | "every papercut fixed" cut; Experience now ends on the quality-bar claim | experience.ts |
 | C3 | ✅ | "startups" everywhere, meta description included | consts.ts |
 | C4 | ✅ | Bullet → "Real-time 3D rendering modernizing the Online-Car-Configurator's media-on-demand solution" | experience.ts |
+| R18 | ✅ | Refresh landed mid-page at random (native scroll restoration) → scrollRestoration manual + scrollTo(0,0); reloads start at hero | Base.astro |
+| R19 | ✅ | Stardust burst fired on every pointerup incl. nav clicks → gated to open background (not text, not controls) | CosmicField.astro |
 
 Copy that holds up (locked from further copy review): H1 + hero sub (2026-12-29 rewrite), band, both hero CTAs, About
 heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.

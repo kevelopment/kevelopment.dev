@@ -108,7 +108,7 @@
 
 		const mouse = { x: -9999, y: -9999, active: false };
 		let dragging = false;
-		const press = { x: 0, y: 0, moved: false };
+		const press = { x: 0, y: 0, moved: false, control: false };
 		let textGesture = false;
 		const lastSpawn = { x: -9999, y: -9999 };
 		// orbit center for release spreads: the mouse position of the previous
@@ -544,14 +544,18 @@
 				press.y = y;
 				press.moved = false;
 				textGesture = isTextAt(x, y);
+				press.control =
+					event.target instanceof Element &&
+					!!event.target.closest('a, button, nav, header, input, select, textarea, label, summary, [data-scroll]');
 			},
 			{ passive: true }
 		);
 
 		const endDrag = (event: PointerEvent) => {
 			dragging = false;
-			// a plain click (no drag) releases a few particles that float away
-			if (reducedMotion || press.moved) return;
+			// a plain click on the open background (not text, not a control)
+			// releases a few particles that float away
+			if (reducedMotion || press.moved || textGesture || press.control) return;
 			const { x, y } = pointerPosition(event);
 			if (x < 0 || x > width || y < 0 || y > height) return;
 			spawnDust(x, y, 6, false);

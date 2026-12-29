@@ -75,6 +75,13 @@ const jsonLd = {
 				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 			})();
 		</script>
+
+		<!-- reloads always start at the hero: native scroll restoration
+		     drops visitors mid-page at random after a refresh -->
+		<script is:inline>
+			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+			window.scrollTo(0, 0);
+		</script>
 	</head>
 	<body class="grain flex min-h-screen flex-col">
 		<a href="#main" class="skip-link">Skip to content</a>
