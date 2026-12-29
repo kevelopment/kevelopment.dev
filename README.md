@@ -25,7 +25,6 @@ src/
 │   ├── Header.astro    # sticky nav, theme toggle, mobile menu
 │   ├── Footer.astro
 │   ├── Icon.astro      # renders simple-icons by slug (build fails on unknown names)
-│   ├── Marquee.astro   # scrolling keyword strip
 │   └── SectionHeading.astro
 ├── consts.ts           # site metadata (title, description, socials)
 ├── data/               # ← edit content here
@@ -48,14 +47,14 @@ src/
 ## Content guidelines
 
 - Marketing copy lives in `src/data/*` — keep facts truthful, rewording is fine.
-- `src/pages/impress.md` is legally required text — do **not** reword it.
+- `src/pages/impress.md` is legally required text — reword only with explicit user approval.
 - Icons are [simple-icons](https://simple-icons.github.io/simple-icons/) slugs (e.g. `React`, `Nestjs`,
   `Amazonwebservice`). `Icon.astro` fails the build on unknown names.
 
 ## Theming
 
 Colors are CSS variables in `src/styles/global.css` (`:root` = light, `[data-theme='dark']` = dark), mapped to
-Tailwind utilities via `@theme inline`. Brand palette: teal `#216869` / sage `#49a078` (light) and their
+Tailwind utilities via `@theme inline`. Brand palette: teal `#216869` / sage `#3d8a66` (light) and their
 brightened dark-mode counterparts. Dark mode follows the system preference; the toggle stores the choice in
 `localStorage`.
 

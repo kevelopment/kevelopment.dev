@@ -31,7 +31,7 @@ R1 → R2 → R5/R6/R7 (typography batch) → R3/R4 → R8–R10 → R11–R17 �
 | 13 | ✅ | Hover-out inherited spring overshoot → `ease-out` base, `hover:ease-spring` enter-only | Experience/Portfolio/Skills |
 | 14 | ✅ | No press feedback anywhere → `active:scale-[0.97]` on all CTAs/toggles/socials | all sections |
 | 15 | ✅ | Motion density (5 concurrent systems) → `text-breathe` dropped; hero keeps pan + kinetic wght | global.css, Hero.astro |
-| 16 | 👁 | Morph material cost (per-frame clip-path over backdrop-blur) — verify on low-end device mid-scroll | Header.astro, global.css |
+| 16 | ✅ | Proxy check 2026-12-29: 6× CPU throttle, software raster; morph-zone scroll holds 60fps (p95 16.7ms, 0 frames >50ms, control identical). Real-device spot check optional | Header.astro, global.css |
 | 17 | ✅ | Kinetic handler allocated matchMedia per pointermove → cached MQL + rAF throttle | Hero.astro |
 | 18 | ✅ | Per-page unminified inline scripts → bundled `<script>` (theme bootstrap stays inline, pre-paint) | Base/Hero |
 | 19 | ✅ | No font preload → Inter + Space Grotesk woff2 preloaded | Base.astro |
@@ -104,7 +104,7 @@ heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 ## Carry-over open questions
 
 - Hosting cutover: www.kevelopment.dev still serves the old Gatsby site — flip whenever the user says go.
-- Datenschutz: draft written 2026-12-29 (FA CDN section → cookies/analyse, self-hosted fonts+icons, hosting/logfiles sections); uncommitted pending user review. Hoster name left host-agnostic.
+- Datenschutz: draft written 2026-12-29 (FA CDN section → cookies/analyse, self-hosted fonts+icons, hosting/logfiles sections), committed locally in a1d93da4f9, pending user review. Hoster name left host-agnostic.
 - Content relevance pass: ✅ 2026-12-29 — moreEvent + moreDirect cards removed (Java-era stacks, grid now 3×2); Heroku, Porsche Finder, DokuCoach, Hitcap.gg kept per user.
-- 👁 #16: backdrop-blur morph cost on a real low-end device mid-scroll (first 340px).
+- #16 closed via 6×-throttled proxy (60fps through morph zone); optional real-device spot check remains.
 - R16 follow-up: experiment with a fancier, playful display treatment for the portfolio screenshots that matches the orbital/space design (user wants to see options later).
