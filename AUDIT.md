@@ -72,14 +72,14 @@ R1 → R2 → R5/R6/R7 (typography batch) → R3/R4 → R8–R10 → R11–R17 �
 | C3 | ✅ | "startups" everywhere, meta description included | consts.ts |
 | C4 | ✅ | Bullet → "Real-time 3D rendering modernizing the Online-Car-Configurator's media-on-demand solution" | experience.ts |
 
-Copy that holds up (locked from further copy review): H1, hero sub, band, both hero CTAs, About
+Copy that holds up (locked from further copy review): H1 + hero sub (2026-12-29 rewrite), band, both hero CTAs, About
 heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 
 ## Copy of record (🔒 unless noted)
 
-- Eyebrow: `Freelance engineering for startups & scale-ups`
-- H1: `Hi, I'm Kevin. The AI-native engineer who brings your ideas to life.` 🔒
-- Hero sub: `AI writes the code. Taste, judgement and polish are mine, earned over a decade of building software.`
+- Eyebrow: `Freelance AI engineering`
+- H1: `Hi, I'm Kevin. The AI-native engineer who ships your idea fast.` (kinetic span on "fast"; rewritten 2026-12-29, old lock retired)
+- Hero sub: `AI writes the code. Judgement and taste are the craft. A decade of building software taught me to review, iterate and polish until it feels premium.`
 - Band: `Every detail checked.` (slop lives in meta description only)
 - Hero CTAs: `Tell me your idea` / `See what I've shipped` · header pill `Get in touch` 🔒
 - About: `Howdy visitor!` 🔒 + bio wired to profile.ts
