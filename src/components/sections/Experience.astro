@@ -114,7 +114,9 @@ const nodeStyles = [
 											class="traj-ping absolute left-1/2 top-1/2 rounded-full bg-accent opacity-50 motion-safe:animate-ping"
 										></span>
 									)}
-									{/* planet */}
+									{/* planet — the current role gets a full surface
+									    layer: shaded sphere + drifting features read as
+									    a rotating planet; older stops stay flat discs */}
 									<span
 										class="traj-node absolute left-1/2 top-1/2 rounded-full"
 										style={{
@@ -123,7 +125,9 @@ const nodeStyles = [
 											boxShadow: s.shadow,
 											filter: s.filter,
 										}}
-									></span>
+									>
+										{entry.current && <span class="traj-planet-surface" aria-hidden="true"></span>}
+									</span>
 								</div>
 
 								{/* experience card */}
@@ -262,6 +266,65 @@ const nodeStyles = [
 	/* ping keyframes own `transform`; keep centering on `translate` */
 	.traj-ping {
 		translate: -50% -50%;
+	}
+
+	/* current-role planet: sphere shaded like a lit body, terminator at the
+	   limb, specular top-left; darker surface features drift across the disc
+	   on a seamless repeat so the planet reads as slowly rotating */
+	.traj-planet-surface {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		overflow: hidden;
+		background: radial-gradient(
+			circle at 33% 30%,
+			color-mix(in srgb, var(--accent) 55%, white) 0%,
+			var(--accent) 48%,
+			color-mix(in srgb, var(--accent) 60%, black) 100%
+		);
+	}
+	.traj-planet-surface::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(
+				ellipse 42% 26% at 24% 36%,
+				color-mix(in srgb, var(--accent) 45%, black) 0%,
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 30% 18% at 68% 62%,
+				color-mix(in srgb, var(--accent) 50%, black) 0%,
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 24% 14% at 48% 82%,
+				color-mix(in srgb, var(--accent) 70%, white) 0%,
+				transparent 70%
+			);
+		background-repeat: repeat-x;
+		background-size: 150px 100%;
+		opacity: 0.55;
+		animation: planet-spin 26s linear infinite;
+	}
+	.traj-planet-surface::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 33% 30%, rgb(255 255 255 / 0.55) 0%, transparent 26%),
+			radial-gradient(circle at 50% 50%, transparent 50%, rgb(0 0 0 / 0.32) 80%, rgb(0 0 0 / 0.5) 100%);
+	}
+	@keyframes planet-spin {
+		to {
+			background-position-x: -150px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.traj-planet-surface::before {
+			animation: none;
+		}
 	}
 
 	/* the star trail fades in when the section arrives; the orbit line draws
