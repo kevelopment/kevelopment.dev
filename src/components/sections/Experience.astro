@@ -110,9 +110,7 @@ const nodeStyles = [
 									></span>
 									{/* current role pulse */}
 									{entry.current && (
-										<span
-											class="traj-ping absolute left-1/2 top-1/2 rounded-full bg-accent opacity-50 motion-safe:animate-ping"
-										></span>
+										<span class="traj-ping absolute left-1/2 top-1/2 rounded-full bg-accent"></span>
 									)}
 									{/* planet — the current role gets a full surface
 									    layer: shaded sphere + drifting features read as
@@ -263,9 +261,30 @@ const nodeStyles = [
 		scale: 1;
 	}
 
-	/* ping keyframes own `transform`; keep centering on `translate` */
+	/* the halo breathes slowly (3.4s) instead of Tailwind's 1s ping — the
+	   old loop read as blinking; reduced motion gets a static soft halo */
 	.traj-ping {
 		translate: -50% -50%;
+		opacity: 0;
+		animation: planet-pulse 3.4s var(--ease-out) infinite;
+	}
+	@keyframes planet-pulse {
+		0% {
+			opacity: 0.3;
+			transform: scale(1);
+		}
+		75%,
+		100% {
+			opacity: 0;
+			transform: scale(1.55);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.traj-ping {
+			animation: none;
+			transform: none;
+			opacity: 0.15;
+		}
 	}
 
 	/* current-role planet: sphere shaded like a lit body, terminator at the
@@ -288,24 +307,34 @@ const nodeStyles = [
 		position: absolute;
 		inset: 0;
 		background-image: radial-gradient(
-				ellipse 42% 26% at 24% 36%,
+				ellipse 38% 24% at 18% 34%,
+				color-mix(in srgb, var(--accent) 42%, black) 0%,
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 26% 16% at 52% 62%,
+				color-mix(in srgb, var(--accent) 48%, black) 0%,
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 20% 12% at 78% 28%,
+				color-mix(in srgb, var(--accent) 65%, white) 0%,
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 32% 20% at 90% 72%,
 				color-mix(in srgb, var(--accent) 45%, black) 0%,
 				transparent 70%
 			),
 			radial-gradient(
-				ellipse 30% 18% at 68% 62%,
-				color-mix(in srgb, var(--accent) 50%, black) 0%,
-				transparent 70%
-			),
-			radial-gradient(
-				ellipse 24% 14% at 48% 82%,
-				color-mix(in srgb, var(--accent) 70%, white) 0%,
+				ellipse 16% 12% at 38% 82%,
+				color-mix(in srgb, var(--accent) 68%, white) 0%,
 				transparent 70%
 			);
 		background-repeat: repeat-x;
-		background-size: 150px 100%;
-		opacity: 0.55;
-		animation: planet-spin 26s linear infinite;
+		background-size: 120px 100%;
+		opacity: 0.65;
+		animation: planet-spin 14s linear infinite;
 	}
 	.traj-planet-surface::after {
 		content: '';
@@ -318,7 +347,7 @@ const nodeStyles = [
 	}
 	@keyframes planet-spin {
 		to {
-			background-position-x: -150px;
+			background-position-x: -120px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
