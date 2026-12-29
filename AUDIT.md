@@ -104,7 +104,7 @@ heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 ## Carry-over open questions
 
 - Hosting cutover: www.kevelopment.dev still serves the old Gatsby site — flip whenever the user says go.
-- Datenschutz section still describes the Font Awesome CDN (site no longer uses it) — legal text, needs user approval.
-- Content/placement relevance pass: Gatsby/Heroku-era skills, older client projects — user decides what stays.
+- Datenschutz: draft written 2026-12-29 (FA CDN section → cookies/analyse, self-hosted fonts+icons, hosting/logfiles sections); uncommitted pending user review. Hoster name left host-agnostic.
+- Content relevance pass: ✅ 2026-12-29 — moreEvent + moreDirect cards removed (Java-era stacks, grid now 3×2); Heroku, Porsche Finder, DokuCoach, Hitcap.gg kept per user.
 - 👁 #16: backdrop-blur morph cost on a real low-end device mid-scroll (first 340px).
 - R16 follow-up: experiment with a fancier, playful display treatment for the portfolio screenshots that matches the orbital/space design (user wants to see options later).

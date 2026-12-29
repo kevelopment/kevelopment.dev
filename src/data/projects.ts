@@ -4,8 +4,6 @@ import astroImg from '../assets/images/projects/kevelopment.png';
 import doggoImg from '../assets/images/projects/doggo.png';
 import dokucoachImg from '../assets/images/projects/dokucoach.png';
 import hitcapImg from '../assets/images/projects/hitcap.png';
-import moredirectImg from '../assets/images/projects/moredirect.png';
-import moreeventImg from '../assets/images/projects/moreevent.png';
 import porscheFinderImg from '../assets/images/projects/porsche-finder.png';
 import sellYourPorscheImg from '../assets/images/projects/sell-your-porsche.png';
 
@@ -50,22 +48,6 @@ export const projects: Project[] = [
 		image: hitcapImg,
 		alt: 'Hitcap application',
 		stack: ['React', 'Awsamplify', 'Amazondynamodb', 'Amazonwebservice', 'Riotgames'],
-	},
-	{
-		name: 'moreEvent',
-		client: 'meetingmasters.de e.K.',
-		homepage: 'https://www.meetingmasters.de/teilnehmermanagement-moreevent',
-		image: moreeventImg,
-		alt: 'moreEvent application',
-		stack: ['Spring', 'Hibernate', 'Postgresql', 'Apachetomcat'],
-	},
-	{
-		name: 'moreDirect',
-		client: 'meetingmasters.de e.K.',
-			homepage: 'https://direct.meetingmasters.de',
-		image: moredirectImg,
-		alt: 'moreDirect application',
-		stack: ['Spring', 'Postgresql', 'Apachetomcat'],
 	},
 	{
 		name: 'Dog License Trainer',
