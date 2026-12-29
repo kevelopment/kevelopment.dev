@@ -78,7 +78,7 @@ heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 ## Copy of record (🔒 unless noted)
 
 - Eyebrow: `Freelance AI engineering`
-- H1: `Hi, I'm Kevin. The AI-native engineer who ships your idea fast.` (kinetic span on "fast"; rewritten 2026-12-29, old lock retired)
+- H1: `I'm Kevin. The AI-native engineer who ships your idea fast.` (kinetic span on "fast"; greeting dropped 2026-12-29)
 - Hero sub: `AI writes the code. Judgement and taste are the craft. A decade of building software taught me to review, iterate and polish until it feels premium.`
 - Band: `Every detail checked.` (slop lives in meta description only)
 - Hero CTAs: `Tell me your idea` / `See what I've shipped` · header pill `Get in touch` 🔒
