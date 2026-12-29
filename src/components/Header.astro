@@ -26,6 +26,7 @@ const links = [
 		<!-- nucleus: the logo pill — centered at rest, slides left when open -->
 		<a
 			href="/"
+			data-scroll="top"
 			class="cell cell-logo glass absolute left-4 top-4 flex h-12 items-center justify-center rounded-full px-5 font-mono text-base font-semibold tracking-tight hover:border-accent/40 sm:left-6"
 			aria-label="Kevelopment — home">kevelopment<span class="text-accent">.dev</span></a
 		>
@@ -176,7 +177,19 @@ const links = [
 			var target = e.target;
 			var trigger = target && target.closest ? target.closest('[data-scroll]') : null;
 			if (!trigger) return;
-			var section = document.getElementById(trigger.getAttribute('data-scroll') || '');
+			var id = trigger.getAttribute('data-scroll') || '';
+			// logo chip on the home page: back to the very top, no reload;
+			// on subpages the plain link home still applies
+			if (id === 'top') {
+				if (location.pathname !== '/') return;
+				e.preventDefault();
+				window.scrollTo({
+					top: 0,
+					behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+				});
+				return;
+			}
+			var section = document.getElementById(id);
 			if (!section) return;
 			e.preventDefault();
 			section.scrollIntoView({
