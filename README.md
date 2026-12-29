@@ -1,19 +1,50 @@
-# kevelopment.dev
+<p align="center">
+  <a href="https://astro.build">
+    <img alt="Astro Logo" src="https://cdn.simpleicons.org/astro" height="60" />
+  </a>
+  &nbsp;
+  <a href="https://tailwindcss.com">
+    <img alt="Tailwind CSS Logo" src="https://cdn.simpleicons.org/tailwindcss" height="60" />
+  </a>
+</p>
+<h1 align="center">
+  kevelopment.dev
+</h1>
 
-Portfolio website of Kevin Adam — freelance software development and consulting.
+This repository contains the bits and pieces for my personal Website used for presenting my Portfolio / CV respectively. <br>
+It's build with a lot of ❤️ (and fiddling) using [Astro](https://astro.build) as Framework, styled with [Tailwind CSS](https://tailwindcss.com). Static output, no runtime JS framework — ships zero JavaScript by default.
 
-Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com). Static output, no runtime JS
-framework — ships zero JavaScript by default (only two tiny inline scripts for theme + scroll reveal).
+## 🚀 Quick start
 
-## Commands
+1.  **Install dependencies.**
 
-| Command           | Action                                    |
-| :---------------- | :---------------------------------------- |
-| `npm install`     | Install dependencies                      |
-| `npm run dev`     | Start dev server with hot reload          |
-| `npm run build`   | Build production site to `./dist/`        |
-| `npm run preview` | Preview the production build locally      |
-| `npm run check`   | Type-check components and scripts         |
+    Install all required dependencies using npm
+
+    ```shell
+    npm install
+    ```
+
+2.  **Start developing.**
+
+    Start the development server
+
+    ```shell
+    npm run dev
+    ```
+
+3.  **Start Coding!**
+
+    Site will be running @ http://localhost:4321! Edit the content in `src/data/*` — it hot-reloads as you type.
+
+4.  **Build & Deploy**
+
+    Use the build script to make a prod build of the application, or push to `main` and let Vercel build and publish it.
+
+    ```shell
+    npm run build
+    ```
+
+Also handy: `npm run preview` serves the prod build locally, `npm run check` type-checks everything.
 
 ## Project structure
 
@@ -60,5 +91,5 @@ brightened dark-mode counterparts. Dark mode follows the system preference; the 
 
 ## Deployment
 
-`npm run build` produces a fully static `dist/` — deployable to any static host (Cloudflare Pages, Netlify,
-GitHub Pages, …). Set the build command to `npm run build` and the output directory to `dist`.
+`npm run build` produces a fully static `dist/` — deployable to any static host. Currently served by Vercel on
+push to `main` (build command `npm run build`, output directory `dist`).
