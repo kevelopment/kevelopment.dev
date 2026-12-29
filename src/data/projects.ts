@@ -17,6 +17,25 @@ export interface Project {
 	stack: string[];
 }
 
+/** simple-icons slug → display name for stack chips */
+export const stackLabels: Record<string, string> = {
+	Astro: 'Astro',
+	Awsamplify: 'AWS Amplify',
+	Amazondynamodb: 'DynamoDB',
+	Amazonwebservice: 'AWS',
+	Heroku: 'Heroku',
+	Mongodb: 'MongoDB',
+	Mui: 'MUI',
+	Nestjs: 'NestJS',
+	Nextdotjs: 'Next.js',
+	Postgresql: 'PostgreSQL',
+	Riotgames: 'Riot Games',
+	React: 'React',
+	Spring: 'Spring',
+	Tailwindcss: 'Tailwind',
+	Vercel: 'Vercel',
+};
+
 export const projects: Project[] = [
 	{
 		name: 'Porsche Purchasing Platform',
