@@ -65,8 +65,8 @@ R1 → R2 → R5/R6/R7 (typography batch) → R3/R4 → R8–R10 → R11–R17 �
 | R13 | ✅ | `hover:text-accent` removed from non-interactive stack icons | Portfolio.astro |
 | R14 | ✅ | moreDirect → root domain `https://direct.meetingmasters.de` | projects.ts |
 | R15 | ✅ | Astro/Tailwind muted (hover foreground + underline); Qwen4-35B stays accent | Footer.astro |
-| R16 | 🔵 | Bright white portfolio screenshots glare against dark mood — optional inner ring/dim | Portfolio.astro |
-| R17 | ⚪ | Experience rail: 240px column, one planet, ~200px dead space before card | Experience.astro |
+| R16 | ✅ | Dim at rest (brightness-90), brighten on hover; fancier playful display = future experiment (user) | Portfolio.astro |
+| R17 | ✅ closed (keep) | Fading rail tail reads as the timeline continuing into the starfield (user call) | Experience.astro |
 | C1 | ✅ | 2 prose dashes remain (hiking + bio list); dropped About sub, freelance p1/p2, Lufthansa intro; company line uses "·" | About.astro · experience.ts |
 | C2 | ✅ | "every papercut fixed" cut; Experience now ends on the quality-bar claim | experience.ts |
 | C3 | ✅ | "startups" everywhere, meta description included | consts.ts |
@@ -107,3 +107,4 @@ heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 - Datenschutz section still describes the Font Awesome CDN (site no longer uses it) — legal text, needs user approval.
 - Content/placement relevance pass: Gatsby/Heroku-era skills, older client projects — user decides what stays.
 - 👁 #16: backdrop-blur morph cost on a real low-end device mid-scroll (first 340px).
+- R16 follow-up: experiment with a fancier, playful display treatment for the portfolio screenshots that matches the orbital/space design (user wants to see options later).
