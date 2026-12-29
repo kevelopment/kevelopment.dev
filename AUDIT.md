@@ -104,7 +104,7 @@ heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 ## Carry-over open questions
 
 - Hosting cutover: www.kevelopment.dev still serves the old Gatsby site — flip whenever the user says go.
-- Datenschutz: draft written 2026-12-29 (FA CDN section → cookies/analyse, self-hosted fonts+icons, hosting/logfiles sections), committed locally in a1d93da4f9, pending user review. Hoster name left host-agnostic.
-- Content relevance pass: ✅ 2026-12-29 — moreEvent + moreDirect cards removed (Java-era stacks, grid now 3×2); Heroku, Porsche Finder, DokuCoach, Hitcap.gg kept per user.
+- Datenschutz: ✅ approved 2026-12-29 (draft in a1d93da4f9: FA CDN section → cookies/analyse, self-hosted fonts+icons, hosting/logfiles); hosting section stays host-agnostic (host undecided).
+- Content relevance pass: ✅ 2026-12-29 — moreEvent + moreDirect cards removed (Java-era stacks, grid now 3×2); Porsche Finder, DokuCoach, Hitcap.gg kept; Heroku off the galaxy + "Web app" recipe but stays on the DokuCoach card (user call).
 - #16 closed via 6×-throttled proxy (60fps through morph zone); optional real-device spot check remains.
 - R16 follow-up: experiment with a fancier, playful display treatment for the portfolio screenshots that matches the orbital/space design (user wants to see options later).

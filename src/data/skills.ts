@@ -14,7 +14,6 @@ export interface StackTool {
 export const stackTools: StackTool[] = [
 	{ name: 'Supabase', icon: 'Supabase', layer: 'infra' },
 	{ name: 'Vercel', icon: 'Vercel', layer: 'infra' },
-	{ name: 'Heroku', icon: 'Heroku', layer: 'infra' },
 	{ name: 'Postgres', icon: 'Postgresql', layer: 'infra' },
 	{ name: 'Python', icon: 'Python', layer: 'logic' },
 	{ name: 'OpenAI', icon: 'Openai', layer: 'logic' },
@@ -39,7 +38,7 @@ export interface ProductRecipe {
 /** Illustrative combinations: the stack bends to the product. */
 export const productRecipes: ProductRecipe[] = [
 	{ label: 'This site', tools: ['Astro', 'React', 'Tailwind'] },
-	{ label: 'Web app', tools: ['Astro', 'React', 'Heroku', 'Postgres'] },
+	{ label: 'Web app', tools: ['Astro', 'React', 'Postgres'] },
 	{ label: 'Mobile app', tools: ['Flutter', 'Swift', 'Supabase'] },
 	{ label: 'AI product', tools: ['OpenAI', 'Gemini', 'Claude', 'LangChain', 'Python', 'Supabase'] },
 	{ label: 'MVP', tools: ['Next.js', 'Vercel'] },
