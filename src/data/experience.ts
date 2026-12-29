@@ -11,6 +11,7 @@ export interface ExperienceEntry {
 	thesis?: string;
 }
 
+// newest first: current role on top, origin at the bottom
 export const experience: ExperienceEntry[] = [
 	{
 		role: 'Freelance Software Developer',
@@ -18,35 +19,32 @@ export const experience: ExperienceEntry[] = [
 		period: '03/2021 — Present',
 		current: true,
 		paragraphs: [
-			'As a freelance software engineer, I ship complete products — from mobile to frontend to backend. With deep expertise in modern frameworks, I craft engaging user experiences that feel polished and premium.',
-			'My unique value proposition: I navigate frontend and backend realms alike. On the frontend, I harness React to build dynamic, responsive interfaces — backed by rigorous testing methodologies, including end-to-end and visual regression testing, to keep applications durable and performant. On the backend, I leverage NestJS and Spring Boot with state-of-the-art database foundations, empowering me to architect and maintain scalable infrastructures.',
-			'With a proven track record across client engagements, I pair fast, AI-assisted development with a product designer’s quality bar — every detail checked, every papercut fixed.',
+			'As a freelance software engineer, I ship complete products — from mobile to frontend to backend.',
+			'Fast, AI-assisted development paired with a designer’s quality bar — every papercut fixed.',
 		],
 	},
 	{
 		role: 'IT Consultant',
 		company: 'Lufthansa Industry Solutions TS GmbH',
 		period: '12/2019 — 12/2020',
-		intro: 'Full-stack JavaScript developer and consultant for customer Volkswagen AG, participating in the development of global-scale applications:',
+		intro: 'Full-stack JavaScript developer and consultant for Volkswagen AG — global-scale applications:',
 		bullets: [
-			'Part of the agile 3D real-time rendering project modernizing the media-on-demand solution of the Online-Car-Configurator',
-			'Transition of professional requirements into technical requirements and their subsequent implementation',
-			'Quality assurance of requirements through cloud-environment testing and deployments',
-			'Support with the introduction of automated end-to-end tests for the established frontends',
+			'Agile 3D real-time rendering project modernizing the media-on-demand solution of the Online-Car-Configurator',
+			'Automated end-to-end tests for the established frontends',
 		],
 	},
 	{
 		role: 'Application Developer',
 		company: 'meetingmasters.de e.K.',
 		period: '04/2018 — 11/2019',
-		intro: 'Full-stack Java developer, driving the development of the following systems:',
+		intro: 'Full-stack Java developer, driving these systems:',
 		bullets: ['moreEvent — participant management system', 'moreDirect — hotel booking engine'],
 	},
 	{
 		role: 'Student — B.Sc. Computer Science',
 		company: 'Trier University of Applied Sciences',
 		period: '04/2014 — 10/2017',
-		intro: 'Acquired the academic degree Bachelor of Science with majors in:',
+		intro: 'B.Sc. majors:',
 		bullets: [
 			'Development of distributed and parallel systems',
 			'Mobile app development',

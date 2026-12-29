@@ -1,151 +1,460 @@
 ---
-interface Props {
-	/** transparent until scrolled — for pages whose hero starts at the very top */
-	bare?: boolean;
-}
-
-const { bare = false } = Astro.props;
-
 const links = [
-	{ href: '/#about', label: 'About' },
-	{ href: '/#experience', label: 'Experience' },
-	{ href: '/#skills', label: 'Skills' },
-	{ href: '/#portfolio', label: 'Portfolio' },
-	{ href: '/#contact', label: 'Contact' },
+	{ id: 'about', label: 'About' },
+	{ id: 'experience', label: 'Experience' },
+	{ id: 'skills', label: 'Skills' },
+	{ id: 'portfolio', label: 'Portfolio' },
+	{ id: 'contact', label: 'Contact' },
 ];
 ---
 
-<header
-	data-bare={bare || undefined}
-	class={`site-header fixed inset-x-0 top-0 z-50 border-b ${bare ? 'border-transparent' : 'scrolled border-line'}`}
->
-	<nav
-		aria-label="Main navigation"
-		class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
-	>
-		<a href="/" class="font-mono text-base font-semibold tracking-tight" aria-label="Kevelopment — home">
-			kevelopment<span class="text-accent">.dev</span>
-		</a>
+<header class="site-header fixed inset-x-0 top-0 z-50">
+	<div class="nav-division relative mx-auto h-20 max-w-6xl px-4 sm:px-6">
+		<!-- the liquid glass: one outline (clip + rim) written per frame by the
+		   header script. The cells below only carry content and ride on it. -->
+		<div class="morph-glass" aria-hidden="true"></div>
+		<svg class="morph-svg" aria-hidden="true" focusable="false">
+			<defs>
+				<linearGradient id="morph-rim" x1="0" y1="0" x2="0" y2="1">
+					<stop class="rim-top" offset="0"></stop>
+					<stop class="rim-mid" offset="0.5"></stop>
+					<stop class="rim-bottom" offset="1"></stop>
+				</linearGradient>
+			</defs>
+			<path class="morph-path" d=""></path>
+		</svg>
+		<!-- nucleus: the logo pill — centered at rest, slides left when open -->
+		<a
+			href="/"
+			class="cell cell-logo glass absolute left-4 top-4 flex h-12 items-center justify-center rounded-full px-5 font-mono text-base font-semibold tracking-tight hover:border-accent/40 sm:left-6"
+			aria-label="Kevelopment — home">kevelopment<span class="text-accent">.dev</span></a
+		>
 
-		<ul class="hidden items-center gap-1 md:flex">
+		<!-- nav cell: stays in the center and widens -->
+		<nav
+			class="cell cell-nav glass absolute top-4 hidden h-12 items-center gap-1 rounded-full p-1.5 lg:flex"
+			aria-label="Main navigation"
+		>
 			{
 				links.map((link) => (
-					<li>
-						<a
-							href={link.href}
-							class="rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface/60 hover:text-foreground"
-						>
-							{link.label}
-						</a>
-					</li>
+					<button
+					type="button"
+					data-scroll={link.id}
+					class="relative rounded-full px-4 py-2 text-sm font-medium text-muted transition-[color,scale] active:scale-[0.97] hover:text-foreground"
+					>
+						{link.label}
+					</button>
 				))
 			}
-		</ul>
+		</nav>
 
-		<div class="flex items-center gap-2">
+		<!-- actions cell: pulls out to the right -->
+		<div class="cell cell-actions glass absolute right-4 top-4 flex h-12 items-center gap-1 rounded-full p-1.5 sm:right-6">
 			<button
 				id="theme-toggle"
 				type="button"
-				class="rounded-full border border-line bg-surface/50 p-2 text-muted backdrop-blur-md transition-colors hover:border-accent/60 hover:text-foreground"
+				class="rounded-full p-2 text-muted transition active:scale-[0.97] hover:bg-foreground/5 hover:text-foreground"
 				aria-label="Switch between light and dark theme"
 			>
-				<!-- sun (visible in light mode) -->
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					class="h-5 w-5 dark:hidden"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-2.227-1.591-1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
-					/>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5 dark:hidden">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591 1.591M12 18.75V21m-4.773-2.227-1.591-1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
 				</svg>
-				<!-- moon (visible in dark mode) -->
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					class="hidden h-5 w-5 dark:block"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"
-					/>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="hidden h-5 w-5 dark:block">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
 				</svg>
 			</button>
 
-			<a
-				href="/#contact"
-				class="hidden rounded-full bg-accent px-4 py-2 text-sm font-semibold text-background shadow-md shadow-accent/25 transition-colors hover:bg-accent-strong sm:inline-flex"
+			<button
+				type="button"
+				data-scroll="contact"
+				class="hidden rounded-full bg-accent px-4 py-2 text-sm font-semibold text-background shadow-md shadow-accent/25 transition active:scale-[0.97] hover:bg-accent-strong sm:inline-flex"
 			>
 				Get in touch
-			</a>
+			</button>
 
 			<button
 				id="menu-toggle"
 				type="button"
-				class="rounded-full border border-line bg-surface/50 p-2 text-muted backdrop-blur-md transition-colors hover:text-foreground md:hidden"
+				class="rounded-full p-2 text-muted transition active:scale-[0.97] hover:bg-foreground/5 hover:text-foreground lg:hidden"
 				aria-expanded="false"
 				aria-controls="mobile-menu"
 				aria-label="Open menu"
 			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					class="icon-menu h-5 w-5"
-				>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="icon-menu h-5 w-5">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
 				</svg>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					class="icon-close hidden h-5 w-5"
-				>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="icon-close hidden h-5 w-5">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
 				</svg>
 			</button>
 		</div>
-	</nav>
+	</div>
 
-	<div
-		id="mobile-menu"
-		class="hidden border-t border-line bg-background/80 backdrop-blur-xl md:hidden"
-	>
-		<ul class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-			{
-				links.map((link) => (
-					<li>
-						<a
-							href={link.href}
-							class="block rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface/60 hover:text-foreground"
-						>
-							{link.label}
-						</a>
-					</li>
-				))
-			}
-		</ul>
+	<!-- mobile menu: a glass island that drops below the header -->
+	<div id="mobile-menu" class="fixed inset-x-4 top-20 z-40 hidden lg:hidden">
+		<nav class="glass rounded-3xl p-2" aria-label="Mobile navigation">
+			<ul>
+				{
+					links.map((link) => (
+						<li>
+							<button
+								type="button"
+								data-scroll={link.id}
+								class="block w-full rounded-2xl px-4 py-3 text-left text-sm font-medium text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
+							>
+								{link.label}
+							</button>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
 	</div>
 </header>
 
 <script is:inline>
 	;(function () {
 		var root = document.documentElement;
+		// this instance's header: the inline script sits directly after it
+		var header = document.currentScript.previousElementSibling;
+		var division = header && header.querySelector('.nav-division');
+		var logo = division.querySelector(':scope > .cell-logo');
+		var nav = division.querySelector(':scope > .cell-nav');
+		var actions = division.querySelector(':scope > .cell-actions');
 
-		var themeToggle = document.getElementById('theme-toggle');
+		// in-page navigation without URL hashes: triggers scroll their
+		// section into view; registered first so it survives a morph throw
+		document.addEventListener('click', function (e) {
+			var target = e.target;
+			var trigger = target && target.closest ? target.closest('[data-scroll]') : null;
+			if (!trigger) return;
+			var section = document.getElementById(trigger.getAttribute('data-scroll') || '');
+			if (!section) return;
+			e.preventDefault();
+			section.scrollIntoView({
+				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+				block: 'start',
+			});
+		});
+		var navLinks = Array.from(nav.children);
+		var glass = division.querySelector('.morph-glass');
+		var rim = division.querySelector('.morph-path');
+
+		// touch and reduced-motion users always get the divided header
+		var still =
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+			window.matchMedia('(hover: none)').matches;
+
+		// ---- cell division ----
+		// Three bodies start stacked inside the logo pill and pull apart. Where
+		// two of them separate, a liquid neck spans the gap; it thins with
+		// distance, breaks, and each half recoils into its own island. All of
+		// it is a pure function of one progress value p (0 = one pill, 1 =
+		// three islands), and a spring drives p. Content is positioned from the
+		// same body rects, so it can never drift out of its glass.
+		var MID = 40; // axis of the pills inside the header
+		var HEIGHT = 48;
+		var THREAD = 0.8; // half-thickness of the neck when it breaks
+		var MAX_NECK = 68; // longest gap a neck can span
+		var FURROW = 48; // overlap at which the surface starts to dent
+
+		var bodies = [];
+		var necks = [];
+
+		function clamp01(v) {
+			return v < 0 ? 0 : v > 1 ? 1 : v;
+		}
+		function lerp(a, b, t) {
+			return a + (b - a) * t;
+		}
+		function smoothstep(a, b, v) {
+			var t = clamp01((v - a) / (b - a));
+			return t * t * (3 - 2 * t);
+		}
+
+		// layout offsets ignore transforms, so this is safe mid-animation
+		function measure() {
+			var center = division.clientWidth / 2;
+			var x0 = center - logo.offsetWidth / 2;
+			var x1 = center + logo.offsetWidth / 2;
+			function body(from0, to0, width) {
+				return { from0: from0, from1: x1, to0: to0, to1: to0 + width, x0: 0, x1: 0 };
+			}
+			bodies = [body(x0, logo.offsetLeft, logo.offsetWidth)];
+			if (nav.offsetWidth) bodies.push(body(x0, center - nav.offsetWidth / 2, nav.offsetWidth));
+			bodies.push(body(Math.max(x0, x1 - actions.offsetWidth), actions.offsetLeft, actions.offsetWidth));
+
+			necks = [];
+			for (var i = 1; i < bodies.length; i++) {
+				var gap = bodies[i].to0 - bodies[i - 1].to1;
+				var reach = Math.min(MAX_NECK, gap * 0.55);
+				var overlap = bodies[i - 1].from1 - bodies[i].from0 - HEIGHT;
+				// distances between the two facing cap centres
+				necks.push({
+					start: -Math.max(0, Math.min(FURROW, overlap)),
+					breakAt: HEIGHT + reach,
+					recoil: (gap - reach) * 0.8,
+				});
+			}
+			navLinks.forEach(function (link) {
+				link._offset = link.offsetLeft + link.offsetWidth / 2 - nav.offsetWidth / 2;
+			});
+		}
+
+		// appends a circle arc (radius r, centre cx on the axis) as one cubic;
+		// angles run clockwise from the top
+		function arc(out, cx, r, from, to) {
+			var h = (4 / 3) * Math.tan((to - from) / 4) * r;
+			var x = cx + r * Math.sin(to);
+			var y = r * Math.cos(to);
+			out.push(cx + r * Math.sin(from) + h * Math.cos(from), r * Math.cos(from) - h * Math.sin(from));
+			out.push(x - h * Math.cos(to), y + h * Math.sin(to), x, y);
+		}
+
+		// One end of a body, as cubics from the flat top to the axis or the
+		// middle of a neck. x points outward from the cap centre, y up. `d` is
+		// the distance to the facing cap centre; Infinity gives a round cap.
+		// Every joint shares its tangent, so the surface never creases.
+		function cap(r, d, neck) {
+			var broken = d >= neck.breakAt;
+			var half = Math.min(d, neck.breakAt) / 2;
+			var t = broken ? 1 : (d - neck.start) / (neck.breakAt - neck.start);
+			// where the neck lets go of the body: starts back on the flat top
+			// (negative) and wraps around the cap as it stretches
+			var grip = lerp(neck.start / 2 - 14, r * 0.93, t);
+			var flat = Math.min(grip, 0);
+			var leave = Math.max(grip, 0) / r;
+			// where it arrives: a waist (tangent to the axis) or a round tip
+			var arrive = 0;
+			var tipX = half;
+			var tipR = lerp(r, THREAD, smoothstep(0, 1, t));
+			if (broken) {
+				// s = 1: the half-neck as it snapped, s = 0: absorbed by the cap
+				var s = Math.pow(1 - clamp01((d - neck.breakAt) / neck.recoil), 2);
+				var end = r + (half - r) * s;
+				tipR = lerp(r, THREAD, Math.sqrt(s));
+				tipX = end - tipR;
+				// common outer tangent of cap and tip; the neck's concave flank
+				// relaxes into it
+				var tip = s > 0 ? Math.asin((r - tipR) / tipX) : Math.PI / 2;
+				leave = lerp(tip, leave, s);
+				arrive = lerp(tip, 0, s);
+			}
+			var out = [flat, r];
+			if (leave) arc(out, 0, r, 0, leave);
+			var ax = flat + r * Math.sin(leave);
+			var ay = r * Math.cos(leave);
+			var bx = tipX + (broken ? tipR * Math.sin(arrive) : 0);
+			var by = tipR * Math.cos(arrive);
+			var span = Math.hypot(bx - ax, by - ay);
+			out.push(ax + span * 0.46 * Math.cos(leave), ay - span * 0.46 * Math.sin(leave));
+			out.push(bx - span * 0.32 * Math.cos(arrive), by + span * 0.32 * Math.sin(arrive), bx, by);
+			if (broken) arc(out, tipX, tipR, arrive, Math.PI / 2);
+			return out;
+		}
+
+		function point(x, y) {
+			return x.toFixed(2) + ',' + y.toFixed(2) + ' ';
+		}
+
+		// edge: flat x,y list of cubic control points along the top, from axis
+		// to axis. The outline is symmetric, so the way back is its mirror.
+		function closeOutline(edge) {
+			var n = edge.length;
+			var d = 'M' + point(edge[0], MID - edge[1]) + 'C';
+			for (var i = 2; i < n; i += 2) d += point(edge[i], MID - edge[i + 1]);
+			for (var j = n - 4; j >= 0; j -= 2) d += point(edge[j], MID + edge[j + 1]);
+			return d + 'Z';
+		}
+
+		function outline(r) {
+			var last = bodies.length - 1;
+			var round = cap(r, Infinity, necks[0]);
+			var d = '';
+			var edge = [];
+
+			function addLeft(x, c) {
+				for (var i = c.length - 2; i >= 0; i -= 2) edge.push(x - c[i], c[i + 1]);
+			}
+			function addRight(x, c) {
+				// straight run from the previous cap, as a degenerate cubic
+				edge.push(edge[edge.length - 2], r, x + c[0], r);
+				for (var i = 0; i < c.length; i += 2) edge.push(x + c[i], c[i + 1]);
+			}
+
+			addLeft(bodies[0].x0 + r, round);
+			for (var i = 0; i < last; i++) {
+				var a = bodies[i].x1 - r;
+				var b = bodies[i + 1].x0 + r;
+				var gap = b - a;
+				if (gap <= necks[i].start) continue; // still one body here
+				var c = cap(r, gap, necks[i]);
+				addRight(a, c);
+				if (gap < necks[i].breakAt) {
+					edge.length -= 2; // both halves share the middle of the neck
+				} else {
+					d += closeOutline(edge);
+					edge = [];
+				}
+				addLeft(b, c);
+			}
+			addRight(bodies[last].x1 - r, round);
+			return d + closeOutline(edge);
+		}
+
+		// content surfaces through the glass: blur and scale resolve with opacity
+		function surface(el, x, t) {
+			el.style.transform = 'translateX(' + x.toFixed(2) + 'px) scale(' + lerp(0.92, 1, t).toFixed(4) + ')';
+			el.style.opacity = t;
+			el.style.filter = t < 1 ? 'blur(' + ((1 - t) * 6).toFixed(2) + 'px)' : '';
+		}
+
+		function center(body) {
+			return (body.x0 + body.x1) / 2;
+		}
+
+		function render(p) {
+			var last = bodies.length - 1;
+			// outer edges lead and inner edges trail, so the bodies stretch in
+			// the direction they travel; zero at both ends
+			var pull = 0.24 * p * (1 - p);
+			bodies.forEach(function (b, i) {
+				b.x0 = lerp(b.from0, b.to0, p + (i === 0 ? pull : i === last ? -pull : 0));
+				b.x1 = lerp(b.from1, b.to1, p + (i === last ? pull : i === 0 ? -pull : 0));
+			});
+
+			// stretched liquid gets thinner
+			var d = outline((HEIGHT - 14 * p * (1 - p)) / 2);
+			glass.style.clipPath = 'path("' + d + '")';
+			rim.setAttribute('d', d);
+
+			logo.style.transform =
+				'translateX(' + (center(bodies[0]) - (bodies[0].to0 + bodies[0].to1) / 2).toFixed(2) + 'px)';
+
+			var end = bodies[last];
+			surface(actions, center(end) - (end.to0 + end.to1) / 2, smoothstep(0.2, 0.62, p));
+
+			if (last === 2) {
+				// links spread with their cell and surface from the middle outward
+				var spread = (bodies[1].x1 - bodies[1].x0) / (bodies[1].to1 - bodies[1].to0);
+				var mid = (navLinks.length - 1) / 2;
+				navLinks.forEach(function (link, i) {
+					var start = 0.3 + 0.08 * Math.abs(i - mid);
+					surface(link, link._offset * (spread - 1), smoothstep(start, start + 0.34, p));
+				});
+			}
+
+			// invisible controls must not catch clicks; they stay focusable,
+			// because keyboard focus opens the header
+			header.toggleAttribute('data-closed', p < 0.5);
+		}
+
+		// ---- driver ----
+		// Scrolling maps straight to p, frame by frame. Pointer and keyboard open
+		// fully; a spring plays that and hands back to scroll once it settles.
+		var SCROLL_RANGE = 340; // px of scroll from one pill to three islands
+		var STIFFNESS = 40;
+		var DAMPING_OPEN = 10; // ratio 0.8: a hint of overshoot
+		var DAMPING_CLOSE = 12.6; // ratio 1: merges without a bounce
+		var pointerNear = false;
+		var keyFocus = false;
+		var pos = 0;
+		var velocity = 0;
+		var lastTime = 0;
+		var raf = 0;
+
+		function goal() {
+			return still || pointerNear || keyFocus ? 1 : clamp01(window.scrollY / SCROLL_RANGE);
+		}
+
+		function jump() {
+			cancelAnimationFrame(raf);
+			raf = 0;
+			pos = goal();
+			velocity = 0;
+			render(pos);
+		}
+
+		function tick(now) {
+			var target = goal();
+			// after a long task the first frame's timestamp can predate update()
+			var elapsed = Math.min(Math.max(now - lastTime, 0), 50);
+			// ~2 ms substeps: same motion at 60 and 120 Hz
+			var steps = Math.max(1, Math.round(elapsed / 2));
+			var dt = elapsed / 1000 / steps;
+			lastTime = now;
+			var damping = target === 1 ? DAMPING_OPEN : DAMPING_CLOSE;
+			for (var i = 0; i < steps; i++) {
+				velocity += (STIFFNESS * (target - pos) - damping * velocity) * dt;
+				pos += velocity * dt;
+			}
+			if (pos < 0) {
+				pos = 0;
+				velocity = 0;
+			}
+			if (Math.abs(target - pos) < 0.0005 && Math.abs(velocity) < 0.005) {
+				pos = target;
+				velocity = 0;
+				raf = 0;
+			} else {
+				raf = requestAnimationFrame(tick);
+			}
+			render(pos);
+		}
+
+		function update() {
+			if (raf || pos === goal()) return;
+			lastTime = performance.now();
+			raf = requestAnimationFrame(tick);
+		}
+
+		window.addEventListener(
+			'scroll',
+			function () {
+				header.classList.toggle('scrolled', window.scrollY > 16);
+				// a running spring keeps chasing
+				if (raf) update();
+				else if (pos !== goal()) jump();
+			},
+			{ passive: true }
+		);
+
+		window.addEventListener(
+			'mousemove',
+			function (event) {
+				var near = event.clientY <= 96;
+				if (near === pointerNear) return;
+				pointerNear = near;
+				update();
+			},
+			{ passive: true }
+		);
+
+		// keyboard focus opens instantly: the focused control has to be visible
+		header.addEventListener('focusin', function (event) {
+			if (!event.target.matches(':focus-visible')) return;
+			keyFocus = true;
+			jump();
+		});
+
+		header.addEventListener('focusout', function (event) {
+			if (header.contains(event.relatedTarget)) return;
+			keyFocus = false;
+			update();
+		});
+
+		// pill rects come from live text, so they change when the webfont swaps in
+		function remeasure() {
+			measure();
+			render(pos);
+			refreshSpy();
+		}
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+
+		window.addEventListener('resize', remeasure, { passive: true });
+
+		// theme toggle (scoped to this instance)
+		var themeToggle = header && header.querySelector('#theme-toggle');
 		if (themeToggle) {
 			themeToggle.addEventListener('click', function () {
 				var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -156,38 +465,176 @@ const links = [
 			});
 		}
 
-		var menuButton = document.getElementById('menu-toggle');
-		var menu = document.getElementById('mobile-menu');
-		if (!menuButton || !menu) return;
+		// mobile menu
+		var menuButton = header && header.querySelector('#menu-toggle');
+		var menu = header && header.querySelector('#mobile-menu');
+		if (menuButton && menu) {
+			function setMenu(open) {
+				menu.classList.toggle('hidden', !open);
+				menuButton.setAttribute('aria-expanded', String(open));
+				menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+				var iconMenu = menuButton.querySelector('.icon-menu');
+				var iconClose = menuButton.querySelector('.icon-close');
+				if (iconMenu) iconMenu.classList.toggle('hidden', open);
+				if (iconClose) iconClose.classList.toggle('hidden', !open);
+			}
 
-		function setMenu(open) {
-			menu.classList.toggle('hidden', !open);
-			menuButton.setAttribute('aria-expanded', String(open));
-			menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-			var iconMenu = menuButton.querySelector('.icon-menu');
-			var iconClose = menuButton.querySelector('.icon-close');
-			if (iconMenu) iconMenu.classList.toggle('hidden', open);
-			if (iconClose) iconClose.classList.toggle('hidden', !open);
-		}
-
-		menuButton.addEventListener('click', function () {
-			setMenu(menu.classList.contains('hidden'));
-		});
-
-		menu.querySelectorAll('a').forEach(function (link) {
-			link.addEventListener('click', function () {
-				setMenu(false);
+			menuButton.addEventListener('click', function () {
+				setMenu(menu.classList.contains('hidden'));
 			});
-		});
 
-		// transparent-over-hero header gains its glass background on scroll
-		var header = document.querySelector('.site-header');
-		if (header && header.hasAttribute('data-bare')) {
-			var onScroll = function () {
-				header.classList.toggle('scrolled', window.scrollY > 16);
-			};
-			onScroll();
-			window.addEventListener('scroll', onScroll, { passive: true });
+			menu.querySelectorAll('button').forEach(function (link) {
+				link.addEventListener('click', function () {
+					setMenu(false);
+				});
+			});
 		}
+
+		// ---- active section ----
+		// A frosted liquid-glass pill slides under the nav item of the section
+		// currently at the viewport midline; aria-current mirrors it for AT.
+		// The last section stays lit once the midline reaches it (footer tail).
+		var pill = document.createElement('span');
+		pill.className = 'nav-pill';
+		pill.setAttribute('aria-hidden', 'true');
+		// first child: pill and links are all z-auto positioned, so paint order
+		// is tree order — the pill must come first or it covers the active label
+		nav.prepend(pill);
+
+		var mobileLinks = menu ? Array.from(menu.querySelectorAll('a')) : [];
+		var sectionEls = [];
+		var activeIdx = -2;
+		var spyRaf = 0;
+		var glideTimer = 0;
+
+		function placePill(link) {
+			// layout offsets ignore transforms, so this is exact mid-morph;
+			// offsetLeft/Top share the padding-box origin of an absolute child
+			pill.style.width = link.offsetWidth + 'px';
+			pill.style.height = link.offsetHeight + 'px';
+			pill.style.transform = 'translate(' + link.offsetLeft + 'px,' + link.offsetTop + 'px)';
+		}
+
+		function glidePill(link) {
+			// two-phase "liquid" glide: the leading edge stretches to cover
+			// the target link, then the trailing edge closes in behind it.
+			// displayed geometry is read from computed style — running
+			// transitions report their interpolated value there — so a glide
+			// interrupted by the next section change retargets from where
+			// the pill actually is, not from the last target
+			var cs = getComputedStyle(pill);
+			var m = /matrix\(([^)]+)\)/.exec(cs.transform);
+			var vx = m ? parseFloat(m[1].split(',')[4]) : 0;
+			var vy = m ? parseFloat(m[1].split(',')[5]) : 0;
+			var vw = parseFloat(cs.width) || 0;
+			var tx = link.offsetLeft;
+			var tw = link.offsetWidth;
+			var fwd = tx + tw / 2 > vx + vw / 2;
+			var settle =
+				'transform 190ms var(--ease-out),' +
+				' width 190ms var(--ease-out),' +
+				' opacity 250ms ease';
+			clearTimeout(glideTimer);
+			if (fwd) {
+				// right: the right edge leads — width grows from the anchored
+				// left edge — then the left edge slides under it. the inline
+				// transform is pinned to the visual position read above: this
+				// transition list omits transform, and dropping a property
+				// cancels its running transition — without the pin, a
+				// transform transition left over from the previous glide's
+				// phase 2 snaps the pill to that stale target, while the
+				// width below (computed from the real position) then
+				// overshoots and the bridge spills past the island's edge
+				pill.style.transition = 'width 150ms var(--ease-out), opacity 250ms ease';
+				pill.style.transform = 'translate(' + vx + 'px,' + vy + 'px)';
+				pill.style.width = tx + tw - vx + 'px';
+				glideTimer = setTimeout(function () {
+					pill.style.transition = settle;
+					pill.style.transform = 'translate(' + tx + 'px,' + link.offsetTop + 'px)';
+					pill.style.width = tw + 'px';
+				}, 150);
+			} else {
+				// left: the left edge leads — it slides out from the anchored
+				// right edge — then the right edge closes up behind it
+				pill.style.transition =
+					'transform 150ms var(--ease-out),' +
+					' width 150ms var(--ease-out),' +
+					' opacity 250ms ease';
+				pill.style.transform = 'translate(' + tx + 'px,' + link.offsetTop + 'px)';
+				pill.style.width = vx + vw - tx + 'px';
+				glideTimer = setTimeout(function () {
+					pill.style.transition = settle;
+					pill.style.width = tw + 'px';
+				}, 150);
+			}
+		}
+
+		function setActive(idx) {
+			if (idx === activeIdx) return;
+			activeIdx = idx;
+			[navLinks, mobileLinks].forEach(function (list) {
+				list.forEach(function (link, i) {
+					link.classList.toggle('is-active', i === idx);
+					if (i === idx) link.setAttribute('aria-current', 'true');
+					else link.removeAttribute('aria-current');
+				});
+			});
+			if (idx < 0 || !navLinks[idx]) {
+				pill.style.opacity = '0';
+				return;
+			}
+			// first appearance — and anyone with motion suppressed — lands
+			// in place; later section changes glide between links
+			var instant = still || pill.style.opacity !== '1';
+			if (instant) pill.style.transition = 'none';
+			if (instant) placePill(navLinks[idx]);
+			else glidePill(navLinks[idx]);
+			if (instant) {
+				void pill.offsetWidth;
+				pill.style.transition = '';
+			}
+			pill.style.opacity = '1';
+		}
+
+		function refreshSpy() {
+			// this script runs mid-parse: the sections come later in the
+			// document, so resolve them lazily and retry until they exist
+			// (pages without them keep an empty list: no pill, no work)
+			if (!sectionEls.length) {
+				sectionEls = navLinks
+					.map(function (link) {
+						var id = link.getAttribute('data-scroll');
+						return id ? document.getElementById(id) : null;
+					})
+					.filter(Boolean);
+				if (!sectionEls.length) return;
+			}
+			var mid = window.innerHeight * 0.5;
+			var idx = -1;
+			for (var i = 0; i < sectionEls.length; i++) {
+				if (sectionEls[i].getBoundingClientRect().top <= mid) idx = i;
+			}
+			setActive(idx);
+		}
+
+		window.addEventListener(
+			'scroll',
+			function () {
+				if (spyRaf) return;
+				spyRaf = requestAnimationFrame(function () {
+					spyRaf = 0;
+					refreshSpy();
+				});
+			},
+			{ passive: true }
+		);
+		window.addEventListener('resize', refreshSpy, { passive: true });
+
+		// set last: if anything above throws, the cells keep their static .glass
+		header.classList.toggle('scrolled', window.scrollY > 16);
+		measure();
+		jump(); // synchronous: first paint already matches state
+		refreshSpy();
+		header.setAttribute('data-morph', '');
 	})();
 </script>

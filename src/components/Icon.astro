@@ -1,15 +1,17 @@
 ---
 import * as simpleIcons from 'simple-icons';
-import { localIcons } from './localIcons';
+import { localIcons, type LocalIcon } from './localIcons';
 
 interface Props {
 	/** simple-icons slug (e.g. `React` → `siReact`) or a localIcons key (e.g. `Java`) */
 	name: string;
 	title?: string;
 	class?: string;
+	/** decorative usage: hidden from assistive tech (icon sits inside a labeled link/button) */
+	decorative?: boolean;
 }
 
-const { name, title, class: className = 'h-6 w-6' } = Astro.props;
+const { name, title, class: className = 'h-6 w-6', decorative = false } = Astro.props;
 
 // localIcons first: some brand marks were removed from simple-icons upstream
 // (AWS, LinkedIn, Playwright) or never existed there (Java).
@@ -20,15 +22,26 @@ const icon =
 	];
 
 if (!icon) throw new Error(`Unknown icon name: "${name}"`);
+
+// stroke-based glyphs (Heroicons/Lucide-style) render with fill=none + a 1.5 stroke
+const stroked = (icon as LocalIcon).stroke === true;
+const paths = [icon.path, ...((icon as LocalIcon).extraPaths ?? [])];
 ---
 
 <svg
 	viewBox={('viewBox' in icon && icon.viewBox) || '0 0 24 24'}
-	fill="currentColor"
+	fill={stroked ? 'none' : 'currentColor'}
+	stroke={stroked ? 'currentColor' : undefined}
+	stroke-width={stroked ? '1.5' : undefined}
+	stroke-linecap={stroked ? 'round' : undefined}
+	stroke-linejoin={stroked ? 'round' : undefined}
 	class={className}
-	role="img"
-	aria-label={title ?? icon.title}
+	role={decorative ? undefined : 'img'}
+	aria-hidden={decorative ? 'true' : undefined}
+	aria-label={decorative ? undefined : title ?? icon.title}
 >
-	<title>{title ?? icon.title}</title>
-	<path d={icon.path} />
+	{!decorative && <title>{title ?? icon.title}</title>}
+	{paths.map((d) => (
+		<path d={d} />
+	))}
 </svg>

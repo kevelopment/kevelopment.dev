@@ -1,70 +1,92 @@
 ---
 import Icon from '../Icon.astro';
 import SectionHeading from '../SectionHeading.astro';
-import { skillCategories } from '../../data/skills';
+import SkillGalaxy from '../SkillGalaxy.astro';
+
+/**
+ * Chip styling shared by the shaping band: echoes the galaxy chips
+ * (rounded-full, translucent surface, backdrop blur, accent glow on hover).
+ */
+const chipClass =
+	'inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface/70 px-4 text-sm font-medium text-foreground backdrop-blur-sm transition duration-150 ease-out hover:border-accent/60 hover:text-accent hover:shadow-[0_0_20px_-6px_var(--accent)] motion-safe:active:scale-[0.97]';
 ---
 
 <section id="skills" class="relative overflow-hidden">
-	<div
-		aria-hidden="true"
-		class="orb absolute -right-24 top-16 h-80 w-80 rounded-full bg-secondary/15 blur-3xl [animation-delay:-5s]"
-	></div>
+	<div class="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
+		<SectionHeading title="How I build" subtitle="The agents and the stack behind every project." />
 
-	<div class="relative mx-auto max-w-5xl px-4 py-24 sm:px-6">
-		<SectionHeading
-			index="03"
-			kicker="Skills"
-			title="Which qualifications, frameworks & tools can I bring into your project?"
-		/>
-
-		<div class="reveal glass-quiet mt-12 overflow-hidden rounded-3xl">
-			<ul class="divide-y divide-line/70">
-				{
-					skillCategories.map((category, i) => (
-						<li
-							class="group flex flex-col gap-4 px-6 py-6 transition-colors duration-300 hover:bg-elevated/60 sm:flex-row sm:items-center sm:gap-8 sm:px-8"
+		{/* The shaping band: the agents and harness that build the stack below. */}
+		<div class="reveal mt-12">
+			<ul class="flex flex-wrap items-start justify-center gap-x-10 gap-y-6 sm:gap-x-14">
+				<li class="flex flex-col items-center gap-2">
+					<a
+						href="https://github.com/anthropics/claude-code"
+						target="_blank"
+						rel="noopener noreferrer"
+						class={`group ${chipClass}`}
+					>
+						<Icon name="Claude" decorative class="h-5 w-5" />
+						Claude Code
+						<span aria-hidden="true" class="text-xs text-muted transition-colors duration-150 group-hover:text-accent">↗</span>
+					</a>
+					<span class="font-mono text-[10px] uppercase tracking-wider text-muted">agent</span>
+				</li>
+				<li class="flex flex-col items-center gap-2">
+					<a
+						href="https://github.com/earendil-works/pi"
+						target="_blank"
+						rel="noopener noreferrer"
+						class={`group ${chipClass}`}
+					>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+							class="h-5 w-5"
+							aria-hidden="true"
 						>
-							<div class="flex w-full items-baseline gap-4 sm:w-72 sm:shrink-0">
-								<span class="font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
-								<h3 class="text-sm font-semibold leading-snug">{category.label}</h3>
-							</div>
-
-							{
-								category.icons ? (
-									<div class="flex flex-wrap items-center gap-5 text-muted sm:gap-6">
-										{category.icons.map((name, iconIndex) => (
-											<span
-												class="transition duration-300 ease-spring group-hover:scale-110 hover:text-accent"
-												style={{ transitionDelay: `${iconIndex * 40}ms` }}
-											>
-												<Icon name={name} class="h-7 w-7" />
-											</span>
-										))}
-									</div>
-								) : (
-									<div class="flex items-center gap-2.5 text-secondary">
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-6 w-6"
-										>
-											<path
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-											/>
-										</svg>
-										<span class="font-mono text-xs uppercase tracking-wider text-muted">Soft skill</span>
-									</div>
-								)
-							}
-						</li>
-					))
-				}
+							<path stroke-linecap="round" stroke-linejoin="round" d="M5.5 7h13M9.5 7v10M14.5 7v10" />
+						</svg>
+						Pi
+						<span aria-hidden="true" class="text-xs text-muted transition-colors duration-150 group-hover:text-accent">↗</span>
+					</a>
+					<span class="font-mono text-[10px] uppercase tracking-wider text-muted">agent</span>
+				</li>
+				<li class="flex flex-col items-center gap-2">
+					<a
+						href="https://github.com/can1357/oh-my-pi"
+						target="_blank"
+						rel="noopener noreferrer"
+						class={`group ${chipClass}`}
+					>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+							class="h-5 w-5"
+							aria-hidden="true"
+						>
+							<path stroke-linecap="round" stroke-linejoin="round" d="m4 17 6-6-6-6M12 19h8" />
+						</svg>
+						OMP
+						<span aria-hidden="true" class="text-xs text-muted transition-colors duration-150 group-hover:text-accent">↗</span>
+					</a>
+					<span class="font-mono text-[10px] uppercase tracking-wider text-muted">agent harness</span>
+				</li>
 			</ul>
+
 		</div>
+
+		<div class="reveal mt-8">
+			<SkillGalaxy />
+		</div>
+
+		<p class="reveal mt-10 text-center text-lg font-medium text-foreground">
+			The stack bends to the product.
+		</p>
 	</div>
 </section>

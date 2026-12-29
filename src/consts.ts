@@ -1,8 +1,8 @@
 export const site = {
 	name: 'Kevelopment',
-	title: 'Kevelopment · AI-native Software Engineering and Consulting',
+	title: 'Kevelopment · AI-native Software Engineer, Oldenburg',
 	description:
-		'Kevin Adam — AI-native software engineer from Oldenburg, Germany. I bring ideas to life with modern tools & AI: polished, premium products with no AI slop. Start-up or scale-up — let’s drive your MVP forward!',
+		'Kevin Adam, freelance software engineer in Oldenburg. I turn ideas into polished products with AI-native speed and zero slop. MVPs and modernisations for start-ups and scale-ups.',
 	url: 'https://www.kevelopment.dev',
 	author: 'Kevin Adam',
 	email: 'info@kevelopment.dev',

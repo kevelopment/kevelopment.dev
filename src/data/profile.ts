@@ -6,5 +6,4 @@ export const profile = {
 	linkedin: 'https://www.linkedin.com/in/kevelopment',
 	github: 'https://github.com/kevelopment',
 	freelanceSince: '03/2021',
-	tagline: 'From idea to polished product — with the taste to make it premium.',
 } as const;

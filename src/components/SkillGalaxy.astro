@@ -1,0 +1,282 @@
+---
+import Icon from './Icon.astro';
+import { stackTools, productRecipes } from '../data/skills';
+
+/**
+ * Orbital rings, innermost → outermost: foundation, logic, interface.
+ * Kepler-ish pacing: inner rings move faster. `offset` staggers each ring
+ * so tools don't line up radially at rest.
+ */
+const layers = [
+	{ id: 'infra', label: 'Data & infra', radius: 19, duration: 140, offset: 0 },
+	{ id: 'logic', label: 'Logic & AI', radius: 31, duration: 220, offset: 60 },
+	{ id: 'interface', label: 'Interface', radius: 43, duration: 320, offset: 30 },
+] as const;
+
+const rings = layers.map((layer) => ({
+	...layer,
+	tools: stackTools.filter((tool) => tool.layer === layer.id),
+}));
+
+const defaultRecipe = productRecipes[0];
+const allTools = stackTools.map((tool) => tool.name).join(', ');
+---
+
+<div>
+	<div
+		class="reveal flex flex-wrap justify-center gap-2"
+		role="group"
+		aria-label="Pick a product to see its stack"
+	>
+		{
+			productRecipes.map((recipe) => (
+				<button
+					type="button"
+					data-recipe
+					data-tools={recipe.tools.join('|')}
+					aria-pressed={recipe.label === defaultRecipe.label}
+					class="cursor-pointer rounded-full border border-line bg-surface/55 px-4 py-2 font-mono text-xs uppercase tracking-[0.18em] text-muted transition hover:border-accent/60 hover:text-accent active:scale-[0.97] aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent"
+				>
+					{recipe.label}
+				</button>
+			))
+		}
+	</div>
+
+	<div
+		class="relative mx-auto mt-8 aspect-square w-full max-w-[34rem]"
+		aria-hidden="true"
+		data-galaxy
+	>
+		{/* soft accent glow at the core */}
+		<div
+			class="pointer-events-none absolute left-1/2 top-1/2 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+			style={{
+				background:
+					'radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%)',
+			}}
+		></div>
+
+		{/* orbit paths */}
+		{
+			rings.map((ring) => (
+				<div
+					class="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-line/70"
+					style={{ width: `${ring.radius * 2}%` }}
+				/>
+			))
+		}
+
+		{/* rotating rings; each tool = zero-size point + counter-rotating pivot + centered chip */}
+		{
+			rings.map((ring) => (
+				<div class="orbit absolute inset-0" style={{ animationDuration: `${ring.duration}s` }}>
+					{ring.tools.map((tool, i) => {
+						const angle = ring.offset + (i / ring.tools.length) * 360 - 90;
+						const rad = (angle * Math.PI) / 180;
+						const left = 50 + ring.radius * Math.cos(rad);
+						const top = 50 + ring.radius * Math.sin(rad);
+						return (
+							<div class="slot" data-tool={tool.name} style={{ left: `${left}%`, top: `${top}%` }}>
+								<div class="pivot" style={{ animationDuration: `${ring.duration}s` }}>
+								<div
+									class="chip group flex h-10 w-10 items-center justify-center rounded-full border border-line/60 bg-surface/70 text-muted backdrop-blur-sm sm:h-12 sm:w-12"
+								>
+									<Icon name={tool.icon} decorative class="h-4 w-4 sm:h-5 sm:w-5" />
+									<span
+										class="chip-label pointer-events-none absolute top-full mt-1.5 whitespace-nowrap rounded-full border border-line/60 bg-surface/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent opacity-0 backdrop-blur-sm transition-opacity duration-150 ease-out group-hover:opacity-100"
+									>
+										{tool.name}
+									</span>
+								</div>
+								</div>
+							</div>
+						);
+					})}
+				</div>
+			))
+		}
+
+		{/* product core */}
+		<div
+			class="pointer-events-none absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2"
+		>
+			<span class="relative flex h-2.5 w-2.5">
+				<span
+					class="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 motion-safe:animate-ping"
+				></span>
+				<span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent"></span>
+			</span>
+			<span class="font-mono text-[10px] uppercase tracking-[0.22em] text-muted">your product</span>
+		</div>
+	</div>
+
+	<p
+		class="reveal mt-8 text-center font-mono text-xs uppercase tracking-[0.22em] text-muted"
+		aria-live="polite"
+		data-recipe-line
+	>
+		{defaultRecipe.label} · {defaultRecipe.tools.join(' + ')}
+	</p>
+
+	<p class="sr-only">
+		Preferred stack, innermost orbital layer to outermost: {rings.map((ring) => ring.label).join(', ')}.
+		Tools: {allTools}.
+	</p>
+</div>
+
+<script>
+	const galaxy = document.querySelector('[data-galaxy]');
+	const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-recipe]'));
+	const readout = document.querySelector('[data-recipe-line]');
+
+	if (galaxy && chips.length > 0 && readout) {
+		const slots = Array.from(galaxy.querySelectorAll<HTMLElement>('.slot'));
+
+		const apply = (chip: HTMLButtonElement) => {
+			const tools = (chip.dataset.tools ?? '').split('|');
+			for (const candidate of chips) {
+				candidate.setAttribute('aria-pressed', String(candidate === chip));
+			}
+			for (const slot of slots) {
+				const lit = tools.includes(slot.dataset.tool ?? '');
+				slot.classList.toggle('lit', lit);
+				slot.classList.toggle('dim', !lit);
+			}
+			readout.textContent = `${chip.textContent?.trim() ?? ''} · ${tools.join(' + ')}`;
+		};
+
+		for (const chip of chips) {
+			chip.addEventListener('click', () => apply(chip));
+		}
+
+		// Click/tap a tool to pin its label — touch devices have no hover.
+		for (const chipEl of galaxy.querySelectorAll<HTMLElement>('.chip')) {
+			chipEl.addEventListener('click', () => {
+				const slot = chipEl.closest<HTMLElement>('.slot');
+				if (!slot) return;
+				const wasPinned = slot.hasAttribute('data-peek');
+				for (const other of slots) other.removeAttribute('data-peek');
+				if (!wasPinned) slot.setAttribute('data-peek', '');
+			});
+		}
+
+		apply(chips[0]);
+	}
+</script>
+
+<style>
+	/* Zero-size points on the ring; left/top carry the orbital position. */
+	.slot {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	/* Ambient orbit: constant motion → linear timing, transform-only (compositor).
+	   Duration is set inline per ring. */
+	.orbit {
+		animation-name: orbit-spin;
+		animation-timing-function: linear;
+		animation-iteration-count: infinite;
+		/* Rings are full-size boxes; without this they swallow pointer events
+		   for every chip stacked beneath them. */
+		pointer-events: none;
+	}
+	.pivot {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 0;
+		height: 0;
+		animation-name: orbit-counter;
+		animation-timing-function: linear;
+		animation-iteration-count: infinite;
+	}
+	@keyframes orbit-spin {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+	@keyframes orbit-counter {
+		to {
+			transform: rotate(-1turn);
+		}
+	}
+
+	/* Preset state: opacity + colour carry the change; scale adds emphasis. */
+	.chip {
+		position: absolute;
+		left: 0;
+		top: 0;
+		translate: -50% -50%;
+		pointer-events: auto;
+		transition:
+			transform 300ms var(--ease-out),
+			opacity 300ms var(--ease-out),
+			border-color 300ms var(--ease-out),
+			box-shadow 300ms var(--ease-out),
+			color 300ms var(--ease-out);
+	}
+	/* Invisible halo: generous hit target for a slowly-moving chip. */
+	.chip::after {
+		content: "";
+		position: absolute;
+		inset: -12px;
+		border-radius: 9999px;
+	}
+	/* Pinned label (click/tap where hover doesn'texist). */
+	.slot[data-peek] .chip-label {
+		opacity: 1;
+	}
+	/* Tooltip stacking: rings paint in DOM order, so a label on an inner ring
+	   gets buried under chips of the rings stacked in front of it. Lift the
+	   hovered or pinned chip's ring — and the slot within it — above the rest. */
+	.orbit:has(.slot:hover),
+	.orbit:has(.slot[data-peek]) {
+		z-index: 5;
+	}
+	.slot:hover,
+	.slot[data-peek] {
+		z-index: 10;
+	}
+	.slot.lit .chip {
+		color: var(--accent);
+		border-color: var(--accent);
+		box-shadow: 0 0 24px -8px var(--accent);
+		transform: scale(1.08);
+	}
+	.slot.dim .chip {
+		opacity: 0.45;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.slot:hover .chip {
+			transform: scale(1.12);
+		}
+		/* dim tools brighten under the cursor so they are actually visible */
+		.slot.dim:hover .chip {
+			opacity: 1;
+			color: var(--foreground);
+			border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+			box-shadow: 0 0 20px -8px var(--accent);
+		}
+		/* lit tools get a slightly stronger glow on hover */
+		.slot.lit:hover .chip {
+			box-shadow: 0 0 28px -6px var(--accent);
+		}
+	}
+
+	/* Reduced motion: fewer and gentler, not zero. Keep the colour/opacity
+	   comprehension cues, drop the movement (spin + scale). */
+	@media (prefers-reduced-motion: reduce) {
+		.orbit,
+		.pivot {
+			animation: none;
+		}
+		.slot.lit .chip,
+		.slot:hover .chip {
+			transform: none;
+		}
+	}
+</style>

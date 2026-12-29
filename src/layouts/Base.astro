@@ -1,26 +1,29 @@
 ---
 import '../styles/global.css';
 import { site } from '../consts';
+import { profile } from '../data/profile';
+import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2';
+import groteskFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2';
 import Header from '../components/Header.astro';
+import CosmicField from '../components/CosmicField.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
 	title?: string;
 	description?: string;
-	/** header starts transparent (glass kicks in on scroll) — for hero-first pages */
-	bareHeader?: boolean;
 }
 
-const { title = site.title, description = site.description, bareHeader = false } = Astro.props;
+const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 
 const jsonLd = {
 	'@context': 'https://schema.org',
 	'@type': 'Person',
 	name: site.author,
-	jobTitle: 'AI-native Software Engineer',
+	jobTitle: profile.role,
 	description: 'AI-native software engineer from Oldenburg, Germany — bringing ideas to life with modern tools & AI.',
 	url: site.url,
+	image: `${site.url}/images/profile.jpg`,
 	email: `mailto:${site.email}`,
 	sameAs: [site.linkedin, site.github],
 };
@@ -32,6 +35,8 @@ const jsonLd = {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="light dark" />
+		<link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={groteskFont} as="font" type="font/woff2" crossorigin />
 		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7f5" />
 		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1412" />
 		<title>{title}</title>
@@ -44,14 +49,18 @@ const jsonLd = {
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
-		<meta property="og:image" content={`${site.url}/images/profile.jpg`} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image" content={`${site.url}/images/og.png`} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
 
 		<link rel="icon" type="image/png" href="/images/icon.png" />
 		<link rel="apple-touch-icon" href="/images/icon.png" />
 
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
+		<!-- pre-paint theme bootstrap: stays inline + synchronous so the chosen
+		     theme lands before first paint (a bundled script would defer → flash) -->
 		<script is:inline>
 			(function () {
 				document.documentElement.classList.add('js');
@@ -68,13 +77,15 @@ const jsonLd = {
 		</script>
 	</head>
 	<body class="grain flex min-h-screen flex-col">
-		<Header bare={bareHeader} />
-		<main class="flex-1">
+		<a href="#main" class="skip-link">Skip to content</a>
+		<CosmicField />
+		<Header />
+		<main id="main" class="flex-1">
 			<slot />
 		</main>
 		<Footer />
 
-		<script is:inline>
+		<script>
 			(function () {
 				var elements = document.querySelectorAll('.reveal');
 				if (!('IntersectionObserver' in window)) {
@@ -83,12 +94,27 @@ const jsonLd = {
 					});
 					return;
 				}
+				// same-batch reveals (grid rows entering together) get a small
+				// stagger; cleared after the reveal so hover stays snappy
+				var stagger = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 				var observer = new IntersectionObserver(
 					function (entries) {
+						var delay = 0;
 						entries.forEach(function (entry) {
 							if (entry.isIntersecting) {
-								entry.target.classList.add('is-visible');
-								observer.unobserve(entry.target);
+								const el = entry.target as HTMLElement;
+								if (stagger && delay > 0) {
+									el.style.transitionDelay = delay + 'ms';
+									const clear = function (event: TransitionEvent) {
+										if (event.target !== el) return;
+										el.style.transitionDelay = '';
+										el.removeEventListener('transitionend', clear);
+									};
+									el.addEventListener('transitionend', clear);
+								}
+								delay += 70;
+								el.classList.add('is-visible');
+								observer.unobserve(el);
 							}
 						});
 					},

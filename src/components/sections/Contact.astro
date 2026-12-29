@@ -4,32 +4,20 @@ import { profile } from '../../data/profile';
 ---
 
 <section id="contact" class="relative overflow-hidden">
-	<div
-		aria-hidden="true"
-		class="orb absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-accent/20 blur-3xl"
-	></div>
-	<div
-		aria-hidden="true"
-		class="orb absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-secondary/20 blur-3xl [animation-delay:-8s]"
-	></div>
-
 	<div class="relative mx-auto max-w-4xl px-4 py-28 sm:px-6 sm:py-36">
 		<div class="reveal glass rounded-[2.5rem] px-6 py-16 text-center sm:px-14">
-			<p class="font-mono text-xs font-medium uppercase tracking-[0.25em] text-accent">05 · Contact</p>
-
-			<h2 class="mt-5 font-display text-[clamp(2.2rem,6vw,4.2rem)] font-bold leading-[1.05] tracking-tight text-balance">
+			<h2 class="font-display text-[clamp(2.2rem,6vw,4.2rem)] font-bold leading-[1.05] tracking-tight text-balance">
 				You want to work with me? <span class="text-gradient-animated">Awesome!</span>
 			</h2>
 
 			<p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted">
-				Start-up MVP, modernisation or the next big thing — bring me your idea and I'll polish it into
-				something premium, down to the last detail.
+				MVP, modernisation or a napkin sketch. Send it over.
 			</p>
 
 			<div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
 				<a
 					href={`mailto:${profile.email}`}
-					class="group inline-flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-semibold text-background shadow-xl shadow-accent/30 transition hover:bg-accent-strong hover:shadow-accent/50"
+					class="group inline-flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-semibold text-background shadow-xl shadow-accent/30 transition hover:bg-accent-strong hover:shadow-accent/50 active:scale-[0.97]"
 				>
 					<span class="font-mono">{profile.email}</span>
 					<svg
@@ -50,9 +38,9 @@ import { profile } from '../../data/profile';
 					href={profile.linkedin}
 					target="_blank"
 					rel="noreferrer"
-					class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/55 px-6 py-4 text-sm font-semibold backdrop-blur-md transition hover:border-accent/60 hover:text-accent"
+					class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/55 px-6 py-4 text-sm font-semibold backdrop-blur-md transition hover:border-accent/60 hover:text-accent active:scale-[0.97]"
 				>
-					<Icon name="Linkedin" class="h-4.5 w-4.5" />
+					<Icon name="Linkedin" class="h-4.5 w-4.5" decorative />
 					LinkedIn
 				</a>
 
@@ -60,9 +48,9 @@ import { profile } from '../../data/profile';
 					href={profile.github}
 					target="_blank"
 					rel="noreferrer"
-					class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/55 px-6 py-4 text-sm font-semibold backdrop-blur-md transition hover:border-accent/60 hover:text-accent"
+					class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/55 px-6 py-4 text-sm font-semibold backdrop-blur-md transition hover:border-accent/60 hover:text-accent active:scale-[0.97]"
 				>
-					<Icon name="Github" class="h-4.5 w-4.5" />
+					<Icon name="Github" class="h-4.5 w-4.5" decorative />
 					GitHub
 				</a>
 			</div>

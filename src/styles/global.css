@@ -23,6 +23,10 @@
 	--font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
 	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	/* literal (like --ease-spring): a var() self-reference here would emit a
+	   cyclic :root declaration; keep in sync with the :root primitive below,
+	   which is what raw CSS (reveal transition) resolves against */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* cross-document view transitions (Chrome/Edge/Safari; ignored elsewhere) */
@@ -41,7 +45,12 @@
 	--accent: #216869;
 	--accent-strong: #174f50;
 	--accent-soft: #dcebe8;
-	--secondary: #49a078;
+	/* darkened from #49a078: the old value sat at ~2.9:1 on --background,
+	   under even the 3:1 large-text floor for the gradient headline */
+	--secondary: #3d8a66;
+	/* strong ease-out for UI motion — raw CSS and the ease-out utility
+	   (via @theme) share this single token */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root[data-theme='dark'] {
@@ -69,6 +78,18 @@
 		font-family: var(--font-sans);
 		-webkit-font-smoothing: antialiased;
 		text-rendering: optimizeLegibility;
+		/* selection is opt-in on real text: dragging over layout chrome never
+		   starts a selection; the I-beam only shows on user-select: text */
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	/* selection is opt-in on real text (and footer links): dragging over
+	   layout chrome never starts a selection; `a` keeps footer credits and
+	   the Impressum link copyable */
+	:is(main, footer) :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, td, th, a) {
+		user-select: text;
+		-webkit-user-select: text;
 	}
 
 	::selection {
@@ -76,7 +97,8 @@
 		color: var(--background);
 	}
 
-	section[id] {
+	section[id],
+	main {
 		scroll-margin-top: 5.5rem;
 	}
 
@@ -103,8 +125,9 @@
 	.glass {
 		background-color: color-mix(in srgb, var(--surface) 55%, transparent);
 		border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+		/* no hand-written -webkit- twin: the build adds it, and given both it
+		   drops the standard property */
 		backdrop-filter: blur(18px) saturate(1.6);
-		-webkit-backdrop-filter: blur(18px) saturate(1.6);
 		box-shadow:
 			inset 0 1px 0 0 rgb(255 255 255 / 0.07),
 			0 16px 48px -20px rgb(0 0 0 / 0.35);
@@ -116,28 +139,171 @@
 		background-color: color-mix(in srgb, var(--surface) 88%, transparent);
 		border: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
 		backdrop-filter: blur(10px) saturate(1.2);
-		-webkit-backdrop-filter: blur(10px) saturate(1.2);
 		box-shadow:
 			inset 0 1px 0 0 rgb(255 255 255 / 0.05),
 			0 12px 36px -24px rgb(0 0 0 / 0.3);
 	}
 
-	/* header: transparent over the hero until scrolled (home page) */
+	/* keyboard-only skip link: parked above the viewport, slides in on focus */
+	.skip-link {
+		position: fixed;
+		top: 0.75rem;
+		left: 1rem;
+		z-index: 100;
+		border-radius: 9999px;
+		background-color: var(--accent);
+		color: var(--background);
+		padding: 0.5rem 1rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		transform: translateY(-250%);
+		transition: transform 0.15s var(--ease-out);
+	}
+
+	.skip-link:focus {
+		transform: translateY(0);
+	}
+
+	/* header: division-island nav. At rest (top of page, cursor away) a
+	   single pill holds the logo; on scroll / hover / focus it divides into
+	   three islands. Touch + reduced-motion users always see the divided
+	   header (never hidden behind a tap). */
 	.site-header {
+		pointer-events: none;
+	}
+
+	.site-header a,
+	.site-header button,
+	.site-header nav {
+		pointer-events: auto;
+	}
+
+	.site-header .glass {
 		transition:
 			background-color 0.3s ease,
-			border-color 0.3s ease,
 			box-shadow 0.3s ease;
 	}
 
-	.site-header.scrolled {
-		background-color: color-mix(in srgb, var(--surface) 55%, transparent);
-		border-color: color-mix(in srgb, var(--foreground) 10%, transparent);
-		backdrop-filter: blur(18px) saturate(1.6);
-		-webkit-backdrop-filter: blur(18px) saturate(1.6);
+	.site-header.scrolled .glass {
+		background-color: color-mix(in srgb, var(--surface) 78%, transparent);
 		box-shadow:
 			inset 0 1px 0 0 rgb(255 255 255 / 0.07),
-			0 12px 32px -20px rgb(0 0 0 / 0.4);
+			0 16px 40px -16px rgb(0 0 0 / 0.45);
+	}
+
+	/* ---- cell division ----
+	   The header script writes one outline per frame: it clips the glass
+	   layer and draws its rim, and the cells ride on it as pure content.
+	   Without JS there is no [data-morph] and the cells keep their .glass. */
+	.site-header .cell {
+		transition:
+			border-color 0.3s ease,
+			background-color 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+
+	.site-header .cell-logo {
+		will-change: transform;
+	}
+
+	.site-header[data-closed] :is(.cell-nav, .cell-actions) :is(a, button),
+	.site-header[data-closed] .cell-nav {
+		pointer-events: none;
+	}
+
+	/* with JS driving the morph, the cells become content-only */
+	.site-header[data-morph] .cell {
+		background-color: transparent;
+		border-color: transparent;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+
+	/* same material values as .glass; JS writes the clip-path */
+	.morph-glass {
+		position: absolute;
+		inset: 0;
+		background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+		backdrop-filter: blur(18px) saturate(1.6);
+		opacity: 0;
+		pointer-events: none;
+		transition: background-color 0.3s ease;
+	}
+
+	.site-header[data-morph] .morph-glass {
+		opacity: 1;
+	}
+
+	.site-header.scrolled .morph-glass {
+		background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+	}
+
+	.morph-svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		opacity: 0;
+	}
+
+	.site-header[data-morph] .morph-svg {
+		opacity: 1;
+	}
+
+	.morph-path {
+		fill: none;
+		stroke: url(#morph-rim);
+		stroke-width: 1;
+		stroke-linejoin: round;
+	}
+
+	/* light catches the top of the glass */
+	.rim-top {
+		stop-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+	}
+
+	.rim-mid {
+		stop-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+	}
+
+	.rim-bottom {
+		stop-color: color-mix(in srgb, var(--foreground) 14%, transparent);
+	}
+
+	.cell-nav {
+		left: 50%;
+		transform: translateX(-50%);
+	}
+
+	/* active-section pill: a frosted liquid-glass lens under the nav item
+	   of the section in view. Liquid glass separates glass with a brighter
+	   fill and rim light, never a cast shadow — so this is a lens lifted
+	   inside the island: fill brighter than the island (78%), hairline
+	   rim, specular top edge. The header script writes geometry per
+	   section change and runs its own two-phase glide as an inline
+	   transition; the stylesheet only fades the pill in and out. */
+	.nav-pill {
+		position: absolute;
+		left: 0;
+		top: 0;
+		border-radius: 9999px;
+		background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+		border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+		backdrop-filter: blur(14px) saturate(1.7);
+		box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.16);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.25s ease;
+		will-change: transform;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-header .cell,
+		.morph-glass,
+		.nav-pill {
+			transition: none;
+		}
 	}
 
 	@keyframes gradient-pan {
@@ -159,58 +325,6 @@
 		background-clip: text;
 		color: transparent;
 		animation: gradient-pan 8s linear infinite;
-	}
-
-	/* variable-font kinetic type: the hero gradient breathes through
-	   Space Grotesk's weight axis (300–700) */
-	@keyframes wght-breathe {
-		0%,
-		100% {
-			font-variation-settings: 'wght' 700;
-		}
-		50% {
-			font-variation-settings: 'wght' 480;
-		}
-	}
-
-	.text-gradient-animated.text-breathe {
-		animation:
-			gradient-pan 8s linear infinite,
-			wght-breathe 7s ease-in-out infinite;
-	}
-
-	@keyframes orb-drift {
-		0%,
-		100% {
-			transform: translate(0, 0) scale(1);
-		}
-		33% {
-			transform: translate(40px, -30px) scale(1.08);
-		}
-		66% {
-			transform: translate(-30px, 25px) scale(0.94);
-		}
-	}
-
-	.orb {
-		animation: orb-drift 18s ease-in-out infinite;
-	}
-
-	/* infinite keyword marquee */
-	@keyframes marquee-x {
-		to {
-			transform: translateX(-50%);
-		}
-	}
-
-	.marquee-track {
-		display: flex;
-		width: max-content;
-		animation: marquee-x 36s linear infinite;
-	}
-
-	.marquee:hover .marquee-track {
-		animation-play-state: paused;
 	}
 
 	/* scroll cue under the hero */
@@ -243,8 +357,8 @@
 		opacity: 0;
 		transform: translateY(18px);
 		transition:
-			opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-			transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+			opacity 0.5s var(--ease-out),
+			transform 0.5s var(--ease-out);
 	}
 
 	html.js .reveal.is-visible {
@@ -317,16 +431,24 @@
 		scroll-behavior: auto;
 	}
 
+	.skip-link {
+		transition: none;
+	}
+
+	/* cross-document view transitions become instant, not crossfaded */
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation-duration: 1ms;
+	}
+
 	html.js .reveal {
 		opacity: 1;
 		transform: none;
 		transition: none;
 	}
 
-	.orb,
-	.marquee-track,
 	.text-gradient-animated,
-	.text-gradient-animated.text-breathe,
 	.scroll-cue {
 		animation: none;
 	}
@@ -337,4 +459,16 @@
 		background-clip: initial;
 		color: var(--accent);
 	}
+}
+
+/* active nav label — unlayered on purpose: Tailwind's text-muted utility
+   (utilities layer) would beat a component-layer rule, and the section
+   currently in view should read stronger than its siblings */
+.cell-nav a.is-active {
+	color: var(--foreground);
+}
+
+#mobile-menu a.is-active {
+	color: var(--foreground);
+	background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
 }

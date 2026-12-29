@@ -5,53 +5,57 @@ import { site } from '../consts';
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line bg-surface/40">
-	<div
-		class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-10 sm:px-6 md:flex-row md:justify-between"
-	>
-		<div class="text-center md:text-left">
-			<p class="font-mono text-sm font-semibold tracking-tight">
-				kevelopment<span class="text-accent">.dev</span>
-			</p>
-			<p class="mt-1 text-sm text-muted">
-				© {site.established}–{year}
-				<a href="/" class="transition-colors hover:text-foreground">Kevin Adam</a>
-			</p>
-		</div>
+<footer class="bg-surface/40">
+	<div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+		<div class="flex flex-col items-center gap-6 md:flex-row md:items-end md:justify-between">
+			<div class="text-center md:text-left">
+				<p class="font-mono text-sm font-semibold tracking-tight">
+					kevelopment<span class="text-accent">.dev</span>
+				</p>
+				<p class="mt-2 text-sm text-muted">
+					© {site.established}–{year}
+					<a href="/" class="transition-colors hover:text-foreground">Kevin Adam</a>
+				</p>
+			</div>
 
-		<div class="flex items-center gap-3">
-			<a
-				href={site.linkedin}
-				target="_blank"
-				rel="noreferrer"
-				aria-label="Kevelopment on LinkedIn"
-				class="rounded-full border border-line p-2.5 text-muted transition hover:border-accent/60 hover:text-accent"
-			>
-				<Icon name="Linkedin" class="h-5 w-5" />
-			</a>
-			<a
-				href={site.github}
-				target="_blank"
-				rel="noreferrer"
-				aria-label="Kevelopment on GitHub"
-				class="rounded-full border border-line p-2.5 text-muted transition hover:border-accent/60 hover:text-accent"
-			>
-				<Icon name="Github" class="h-5 w-5" />
-			</a>
-			<a href="/impress" class="ml-1 text-sm text-muted transition-colors hover:text-foreground">Impressum</a>
-		</div>
-	</div>
+			<div class="flex flex-col items-center gap-4 md:items-end">
+				<div class="flex items-center gap-3">
+					<a
+						href={site.linkedin}
+						target="_blank"
+						rel="noreferrer"
+						aria-label="Kevelopment on LinkedIn"
+						class="rounded-full border border-line p-2.5 text-muted transition hover:border-accent/60 hover:text-accent active:scale-[0.97]"
+					>
+						<Icon name="Linkedin" class="h-5 w-5" decorative />
+					</a>
+					<a
+						href={site.github}
+						target="_blank"
+						rel="noreferrer"
+						aria-label="Kevelopment on GitHub"
+						class="rounded-full border border-line p-2.5 text-muted transition hover:border-accent/60 hover:text-accent active:scale-[0.97]"
+					>
+						<Icon name="Github" class="h-5 w-5" decorative />
+					</a>
+					<a href="/impress" class="ml-1 text-sm text-muted transition-colors hover:text-foreground">Impressum</a>
+				</div>
 
-	<div class="border-t border-line/60">
-		<p class="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-muted sm:px-6 md:text-left">
-			Built with
-			<a href="https://astro.build" target="_blank" rel="noreferrer" class="text-accent hover:underline">Astro</a>
-			&amp;
-			<a href="https://tailwindcss.com" target="_blank" rel="noreferrer" class="text-accent hover:underline"
-				>Tailwind CSS</a
-			>
-			<span class="mx-2 opacity-50">·</span>
-			Qwen4-35B local inference
-		</p>
+				<p class="text-xs text-muted">
+					Built with
+					<a href="https://astro.build" target="_blank" rel="noreferrer" class="text-accent hover:underline">Astro</a>
+					&amp;
+					<a href="https://tailwindcss.com" target="_blank" rel="noreferrer" class="text-accent hover:underline">Tailwind CSS</a>
+					using
+					<a
+						href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp"
+						target="_blank"
+						rel="noreferrer"
+						class="text-accent hover:underline">Qwen4-35B</a
+					>
+					on local inference
+				</p>
+			</div>
+		</div>
 	</div>
 </footer>

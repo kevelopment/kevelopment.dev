@@ -5,20 +5,15 @@ import SectionHeading from '../SectionHeading.astro';
 import { projects } from '../../data/projects';
 ---
 
-<section id="portfolio" class="relative overflow-hidden border-y border-line">
-	<div
-		aria-hidden="true"
-		class="orb absolute -left-24 bottom-24 h-96 w-96 rounded-full bg-accent/15 blur-3xl [animation-delay:-11s]"
-	></div>
-
+<section id="portfolio" class="relative overflow-hidden">
 	<div class="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
-		<SectionHeading index="04" kicker="Portfolio" title="What products, projects & partners have I supported?" center />
+		<SectionHeading title="Products, partners & things that shipped" />
 
-		<div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div class="mt-14 flex flex-wrap justify-center gap-4">
 			{
 				projects.map((project) => (
 					<article
-						class="reveal glass-quiet group flex flex-col overflow-hidden rounded-3xl transition duration-300 ease-spring hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/10"
+						class="reveal glass-quiet group flex w-full flex-col overflow-hidden rounded-3xl transition duration-300 ease-out hover:border-accent/40 sm:w-[calc(50%_-_0.5rem)] lg:w-[calc(33.333%_-_0.667rem)]"
 					>
 						<div class="relative overflow-hidden">
 							{project.homepage ? (
@@ -76,11 +71,11 @@ import { projects } from '../../data/projects';
 
 						<div class="flex flex-1 flex-col p-5">
 							<h3 class="font-display text-lg font-semibold tracking-tight">{project.name}</h3>
-							<p class="mt-0.5 text-sm text-muted">© {project.client}</p>
+							<p class="mt-0.5 text-sm text-muted">for {project.client}</p>
 
 							<div class="mt-4 flex flex-wrap items-center gap-3 border-t border-line/70 pt-4 text-muted">
 								{project.stack.map((name) => (
-									<Icon name={name} class="h-5 w-5 transition-colors hover:text-accent" />
+									<Icon name={name} class="h-5 w-5 transition-colors hover:text-accent" decorative />
 								))}
 							</div>
 						</div>
@@ -88,15 +83,6 @@ import { projects } from '../../data/projects';
 				))
 			}
 
-			<a
-				href="#contact"
-				class="reveal glass group flex flex-col items-center justify-center gap-2 rounded-3xl border-dashed border-accent/40 px-6 py-10 text-center transition duration-300 ease-spring hover:-translate-y-1 hover:border-accent/70 sm:col-span-2"
-			>
-				<span class="font-mono text-xs uppercase tracking-[0.25em] text-muted">Next project?</span>
-				<span class="font-display text-2xl font-semibold tracking-tight text-balance">
-					Wanna be listed as well? <span class="text-accent">Drop me a message 👇🏼</span>
-				</span>
-			</a>
 		</div>
 	</div>
 </section>

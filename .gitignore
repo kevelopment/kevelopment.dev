@@ -18,4 +18,5 @@ pnpm-debug.log*
 
 # local working notes + QA screenshots (never commit)
 REWORK-PLAN.md
+UI-UX-AUDIT.md
 .preview/
