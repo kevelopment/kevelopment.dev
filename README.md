@@ -89,6 +89,10 @@ Tailwind utilities via `@theme inline`. Brand palette: teal `#216869` / sage `#3
 brightened dark-mode counterparts. Dark mode follows the system preference; the toggle stores the choice in
 `localStorage`.
 
+## License
+
+Apache License 2.0 — copy it, fork it, ship it; just keep the mention. © 2026 Kevin Adam.
+
 ## Deployment
 
 `npm run build` produces a fully static `dist/` — deployable to any static host. Currently served by Vercel on

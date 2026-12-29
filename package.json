@@ -2,6 +2,7 @@
   "name": "kevelopment.dev",
   "version": "2.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "description": "Portfolio website of Kevin Adam — freelance software development and consulting",
   "engines": {
