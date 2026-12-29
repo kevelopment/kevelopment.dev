@@ -76,11 +76,32 @@ const jsonLd = {
 			})();
 		</script>
 
-		<!-- reloads always start at the hero: native scroll restoration
-		     drops visitors mid-page at random after a refresh -->
+		<!-- refresh keeps your place, minus native restoration's stale-offset
+		     jumps: we save our own scroll position (throttled + on pagehide)
+		     and restore it after parse; manual stops Chrome stacking its own
+		     restore on top of ours -->
 		<script is:inline>
-			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-			window.scrollTo(0, 0);
+			(function () {
+				if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+				var save = function () {
+					try {
+						sessionStorage.setItem('sy', String(Math.round(window.scrollY)));
+					} catch (e) {}
+				};
+				var pending = 0;
+				window.addEventListener(
+					'scroll',
+					function () {
+						if (!pending)
+							pending = setTimeout(function () {
+								pending = 0;
+								save();
+							}, 120);
+					},
+					{ passive: true }
+				);
+				window.addEventListener('pagehide', save);
+			})();
 		</script>
 	</head>
 	<body class="grain flex min-h-screen flex-col">
@@ -91,6 +112,16 @@ const jsonLd = {
 			<slot />
 		</main>
 		<Footer />
+
+		<script is:inline>
+			(function () {
+				var y = null;
+				try {
+					y = sessionStorage.getItem('sy');
+				} catch (e) {}
+				if (y !== null) window.scrollTo({ top: +y, behavior: 'instant' });
+			})();
+		</script>
 
 		<script>
 			(function () {
