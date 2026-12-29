@@ -62,7 +62,7 @@ export const projects: Project[] = [
 	{
 		name: 'moreDirect',
 		client: 'meetingmasters.de e.K.',
-		homepage: 'https://direct.meetingmasters.de/direct/r/LocationSearch.action',
+			homepage: 'https://direct.meetingmasters.de',
 		image: moredirectImg,
 		alt: 'moreDirect application',
 		stack: ['Spring', 'Postgresql', 'Apachetomcat'],

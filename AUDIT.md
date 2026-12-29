@@ -46,31 +46,31 @@ R1 → R2 → R5/R6/R7 (typography batch) → R3/R4 → R8–R10 → R11–R17 �
 | 28 | ✅ | Body-level `user-select: none` locked footer → opt-in extended to footer + `a` | global.css |
 | 29 | ✅ | JSON-LD Person missing `image` → added | Base.astro |
 
-## Round 2 (2026-12-29) — all open
+## Round 2 (2026-12-29) — open unless marked ✅
 
 | # | Sev | Finding | Where |
 |---|-----|---------|-------|
-| R1 | 🔴 | Portfolio ends in a hole: 8 cards → last row 2 + empty slot; planned 9th CTA cell not in code | Portfolio.astro:24 |
-| R2 | 🟠 | Sub-12px regression: `text-[10px]` ×5 (Skills role tags ×3, galaxy "your product", chip tooltip) | Skills.astro:32,55,78 · SkillGalaxy.astro:87,110 |
-| R3 | 🟠 | Mobile menu (=#8): instant toggle, no Escape/focus return, no scrim; `.glass` (55%) bleeds page content through island | Header.astro:95 |
-| R4 | 🟠 | Theme toggle (=#9): static aria-label, no state; theme-color meta not rewritten on toggle | Header.astro:57 · Base.astro:34 |
-| R5 | 🟡 | Hero `[transition-delay:100/200/300ms]` classes dead — observer stagger (0/70/140/210) overrides | Hero.astro:13,22,26 vs Base.astro |
-| R6 | 🟡 | "Full-stack — mobile · desktop" fact wraps 2 lines, siblings 1 → baselines misalign | About.astro:44 |
-| R7 | 🟡 | Portfolio heading wraps with dangling "&" at EOL despite text-balance | Portfolio.astro:10 |
-| R8 | 🟡 | Band = stray caption: one 12px line in near-invisible strip; icon/π anchoring lost in copy pass | index.astro:16 |
-| R9 | 🟡 | Contact CTA `shadow-xl` neon underglow vs hero `shadow-lg` — inconsistent | Contact.astro:22 |
-| R10 | 🟡 | Two infinite 8s gradient pans per page (H1 + "Awesome!") — second dilutes hero | Contact.astro:11 |
-| R11 | 🔵 | Text "↗" glyph in chips vs SVG icon system | Skills.astro:39,52,75 |
-| R12 | 🔵 | Radius outlier: slab `rounded-[2.5rem]` vs tiles `rounded-3xl` | Contact.astro:10 |
-| R13 | 🔵 | `hover:text-accent` on non-interactive portfolio stack icons — false affordance | Portfolio.astro:70 |
-| R14 | 🔵 | moreDirect links to deep action URL — reads unfinished | projects.ts |
-| R15 | 🔵 | Footer "Built with" line: 4 accent links at 12px = tag cloud (copy locked, color isn't) | Footer.astro:44 |
+| R1 | ✅ closed (won't fix) | Portfolio ends in a hole: 8 cards → last row 2 + empty slot — user: Contact follows directly with the same CTA | Portfolio.astro:24 |
+| R2 | ✅ | Sub-12px regression: `text-[10px]` ×5 → `text-xs` | Skills.astro · SkillGalaxy.astro |
+| R3 | ✅ | Mobile menu: quiet-glass island, 200ms ease-out drop, scrim click + Escape close, focus in/out, closed state untabbable | Header.astro |
+| R4 | ✅ | Toggle announces the theme you'd switch to; both theme-color metas rewritten on init + toggle | Header.astro · Base.astro |
+| R5 | ✅ | Hero dead `[transition-delay:*]` classes removed (observer stagger is the behavior in effect) | Hero.astro |
+| R6 | ✅ | Fact row: label "Team" + User glyph, value "IT department of one" (one line); trio rippled through bio + freelance intro (user decision A) | About.astro · experience.ts |
+| R7 | ✅ | Heading → "Products that shipped" (user pick; one line, no dangling &) | Portfolio.astro:10 |
+| R8 | ✅ | Band = stray caption → hairline border-y + orbital glyph anchor shipped | index.astro:16 |
+| R9 | ✅ | Contact CTA glow unified to `shadow-lg`, matches hero | Contact.astro:22 |
+| R10 | ✅ | Kinetic script generalized to all `[data-kinetic]`; Contact "Awesome!" now behaves like the hero span (user call) | Contact.astro:11 · Hero.astro |
+| R11 | ✅ | Text "↗" → inline SVG arrow-up-right ×3 | Skills.astro |
+| R12 | ✅ closed (keep) | Slab radius scales with element size — intentional hierarchy, not an outlier | Contact.astro |
+| R13 | ✅ | `hover:text-accent` removed from non-interactive stack icons | Portfolio.astro |
+| R14 | ✅ | moreDirect → root domain `https://direct.meetingmasters.de` | projects.ts |
+| R15 | ✅ | Astro/Tailwind muted (hover foreground + underline); Qwen4-35B stays accent | Footer.astro |
 | R16 | 🔵 | Bright white portfolio screenshots glare against dark mood — optional inner ring/dim | Portfolio.astro |
 | R17 | ⚪ | Experience rail: 240px column, one planet, ~200px dead space before card | Experience.astro |
-| C1 | 🟡 | ~7 prose em-dashes on page (About ×4, Experience ×3) vs 1–2/page budget; keep hiking dash, range dashes may stay | About.astro · experience.ts |
-| C2 | 🟡 | "papercut/every detail" in 3 homes (band, About, Experience); "polish" in 2 (hero sub, About) — drop Experience's "every papercut fixed" | index.astro:22 · About.astro:19 · experience.ts:16 |
-| C3 | 🟡 | "startups" (eyebrow) vs "start-ups" (meta description) — pick one | Hero.astro:10 · consts.ts:6 |
-| C4 | 🟡 | Lufthansa bullet = 20-word nominal stack — split into two beats | experience.ts:26 |
+| C1 | ✅ | 2 prose dashes remain (hiking + bio list); dropped About sub, freelance p1/p2, Lufthansa intro; company line uses "·" | About.astro · experience.ts |
+| C2 | ✅ | "every papercut fixed" cut; Experience now ends on the quality-bar claim | experience.ts |
+| C3 | ✅ | "startups" everywhere, meta description included | consts.ts |
+| C4 | ✅ | Bullet → "Real-time 3D rendering modernizing the Online-Car-Configurator's media-on-demand solution" | experience.ts |
 
 Copy that holds up (locked from further copy review): H1, hero sub, band, both hero CTAs, About
 heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
@@ -85,11 +85,11 @@ heading, Contact heading/sub, Skills coda, footer line. No AI tells elsewhere.
 - About: `Howdy visitor!` 🔒 + bio wired to profile.ts
 - Experience: `Four stops from student to freelance` + `2014 — today`
 - Skills: `How I build` + `The agents and the stack behind every project.` · coda `The stack bends to the product.`
-- Portfolio: `Products, partners & things that shipped` · card line `for {client}`
+- Portfolio: `Products that shipped` · card line `for {client}`
 - Contact: `You want to work with me? Awesome!` 🔒 + `MVP, modernisation or a napkin sketch. Send it over.`
 - Footer: `Built with Astro & Tailwind using Qwen4-35B on local inference` 🔒
 - Title: `Kevelopment · AI-native Software Engineer, Oldenburg`
-- Meta description: `Kevin Adam, freelance software engineer in Oldenburg. I turn ideas into polished products with AI-native speed and zero slop. MVPs and modernisations for start-ups and scale-ups.`
+- Meta description: `Kevin Adam, freelance software engineer in Oldenburg. I turn ideas into polished products with AI-native speed and zero slop. MVPs and modernisations for startups and scale-ups.`
 
 ## Decisions of record
 

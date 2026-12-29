@@ -5,7 +5,7 @@
  *   (v15). Paths extracted verbatim from simple-icons v10 (MIT).
  * - Amazonwebservice: slug removed upstream; path from simple-icons v13 (MIT).
  * - Java: never part of simple-icons; glyph from Font Awesome Free (CC BY 4.0).
- * - MapPin, Laptop, Rocket, Leaf: generic UI glyphs from Lucide Icons (ISC, lucide.dev),
+ * - MapPin, Laptop, Rocket, Leaf, User: generic UI glyphs from Lucide Icons (ISC, lucide.dev),
  *   paths verbatim; rendered stroke 1.5 (Heroicons-style weight) via Icon.astro's stroke mode.
  */
 export interface LocalIcon {
@@ -51,6 +51,12 @@ export const localIcons: Record<string, LocalIcon> = {
 		path: 'M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20',
 		extraPaths: ['M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13'],
 		title: 'Leaf',
+		stroke: true,
+	},
+	User: {
+		path: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2',
+		extraPaths: ['M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
+		title: 'User',
 		stroke: true,
 	},
 };

@@ -11,18 +11,18 @@ import { profile } from '../../data/profile';
 		</p>
 
 		<h1
-			class="reveal mt-8 max-w-5xl font-display text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[1.02] tracking-tight text-balance [transition-delay:100ms]"
+			class="reveal mt-8 max-w-5xl font-display text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[1.02] tracking-tight text-balance"
 		>
 			Hi, I'm Kevin. The
 			<span data-kinetic class="text-gradient-animated">AI-native engineer</span>
 			who brings your ideas to life.
 		</h1>
 
-		<p class="reveal mt-8 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl [transition-delay:200ms]">
+		<p class="reveal mt-8 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
 			AI writes the code. Taste, judgement and polish are mine, earned over a decade of building software.
 		</p>
 
-		<div class="reveal mt-10 flex flex-wrap items-center gap-3 [transition-delay:300ms]">
+		<div class="reveal mt-10 flex flex-wrap items-center gap-3">
 			<a
 				href={`mailto:${profile.email}`}
 				class="group inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-background shadow-lg shadow-accent/30 transition hover:bg-accent-strong hover:shadow-accent/50 active:scale-[0.97]"
@@ -60,41 +60,42 @@ import { profile } from '../../data/profile';
 </section>
 
 <script>
-	// kinetic type: the gradient span's variable font weight follows the cursor
-	// across the hero; the 8s gradient pan carries the idle life.
+	// kinetic type: every gradient span's variable font weight follows the
+	// cursor across its section; the 8s gradient pan carries the idle life.
 	(function () {
-		const span = document.querySelector<HTMLElement>('[data-kinetic]');
-		const hero = span?.closest('section');
-		if (!span || !hero) return;
-
 		// cached once — matchMedia() per pointermove allocates a MQL every event
 		var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		var ratio = 0;
-		var rafId = 0;
 
-		const apply = () => {
-			rafId = 0;
-			span.style.fontVariationSettings = "'wght' " + Math.round(420 + ratio * 280);
-		};
+		document.querySelectorAll<HTMLElement>('[data-kinetic]').forEach(function (span) {
+			var scope = span.closest('section');
+			if (!scope) return;
+			var ratio = 0;
+			var rafId = 0;
 
-		hero.addEventListener(
-			'pointermove',
-			function (event) {
-				if (reduceMotion.matches) return;
-				var rect = hero.getBoundingClientRect();
-				ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-				// one style write per frame, not per event
-				if (!rafId) rafId = requestAnimationFrame(apply);
-			},
-			{ passive: true }
-		);
-
-		hero.addEventListener('pointerleave', function () {
-			if (rafId) {
-				cancelAnimationFrame(rafId);
+			var apply = function () {
 				rafId = 0;
-			}
-			span.style.fontVariationSettings = '';
+				span.style.fontVariationSettings = "'wght' " + Math.round(420 + ratio * 280);
+			};
+
+			scope.addEventListener(
+				'pointermove',
+				function (event) {
+					if (reduceMotion.matches) return;
+					var rect = scope.getBoundingClientRect();
+					ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+					// one style write per frame, not per event
+					if (!rafId) rafId = requestAnimationFrame(apply);
+				},
+				{ passive: true }
+			);
+
+			scope.addEventListener('pointerleave', function () {
+				if (rafId) {
+					cancelAnimationFrame(rafId);
+					rafId = 0;
+				}
+				span.style.fontVariationSettings = '';
+			});
 		});
 	})();
 </script>

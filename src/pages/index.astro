@@ -12,10 +12,21 @@ import Contact from '../components/sections/Contact.astro';
 	<Hero />
 
 	<!-- positioning band — replaces the old keyword marquee -->
-	<div class="relative bg-surface/40 py-5 backdrop-blur-md">
+	<div class="relative border-y border-line bg-surface/40 py-5 backdrop-blur-md">
 		<p
-			class="mx-auto max-w-6xl px-4 text-center font-mono text-xs uppercase tracking-[0.22em] text-muted"
+			class="mx-auto flex max-w-6xl items-center justify-center gap-3 px-4 font-mono text-xs uppercase tracking-[0.22em] text-muted"
 		>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 16 16"
+				fill="none"
+				aria-hidden="true"
+				class="h-4 w-4 text-accent"
+			>
+				<circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-opacity=".45" />
+				<circle cx="8" cy="8" r="1.6" fill="currentColor" />
+				<circle cx="11.9" cy="4.1" r="1.2" fill="currentColor" />
+			</svg>
 			<span class="font-semibold text-accent">Every detail checked.</span>
 		</p>
 	</div>

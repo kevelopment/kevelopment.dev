@@ -7,7 +7,7 @@ import { projects } from '../../data/projects';
 
 <section id="portfolio" class="relative overflow-hidden">
 	<div class="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
-		<SectionHeading title="Products, partners & things that shipped" />
+		<SectionHeading title="Products that shipped" />
 
 		<div class="mt-14 flex flex-wrap justify-center gap-4">
 			{
@@ -75,7 +75,7 @@ import { projects } from '../../data/projects';
 
 							<div class="mt-4 flex flex-wrap items-center gap-3 border-t border-line/70 pt-4 text-muted">
 								{project.stack.map((name) => (
-									<Icon name={name} class="h-5 w-5 transition-colors hover:text-accent" decorative />
+									<Icon name={name} class="h-5 w-5" decorative />
 								))}
 							</div>
 						</div>

@@ -90,9 +90,11 @@ const links = [
 		</div>
 	</div>
 
-	<!-- mobile menu: a glass island that drops below the header -->
-	<div id="mobile-menu" class="fixed inset-x-4 top-20 z-40 hidden lg:hidden">
-		<nav class="glass rounded-3xl p-2" aria-label="Mobile navigation">
+	<!-- mobile menu: a quiet-glass island that drops below the header;
+	     a scrim dims the page behind it and closes on tap -->
+	<div id="menu-scrim" class="fixed inset-0 bg-background/70 lg:hidden" aria-hidden="true"></div>
+	<div id="mobile-menu" class="fixed inset-x-4 top-20 lg:hidden">
+		<nav class="glass-quiet rounded-3xl p-2" aria-label="Mobile navigation">
 			<ul>
 				{
 					links.map((link) => (
@@ -111,6 +113,52 @@ const links = [
 		</nav>
 	</div>
 </header>
+
+<style>
+	/* closed island/scrim stay mounted but invisible: visibility flips at the
+	   end of the exit so the fade shows, and nothing is clickable or tabbable */
+	#mobile-menu {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-10px);
+		transition:
+			opacity 0.2s var(--ease-out),
+			transform 0.2s var(--ease-out),
+			visibility 0s linear 0.2s;
+	}
+	#mobile-menu.open {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: none;
+		transition:
+			opacity 0.2s var(--ease-out),
+			transform 0.2s var(--ease-out);
+	}
+	#menu-scrim {
+		z-index: -1;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition:
+			opacity 0.2s var(--ease-out),
+			visibility 0s linear 0.2s;
+	}
+	#menu-scrim.open {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transition: opacity 0.2s var(--ease-out);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		#mobile-menu,
+		#menu-scrim {
+			transition: none;
+			transform: none;
+		}
+	}
+</style>
 
 <script is:inline>
 	;(function () {
@@ -453,40 +501,78 @@ const links = [
 
 		window.addEventListener('resize', remeasure, { passive: true });
 
-		// theme toggle (scoped to this instance)
+		// theme toggle (scoped to this instance) — the label names the theme
+		// you'd switch TO, and both theme-color metas follow the manual choice
+		// so the browser UI matches even when it differs from the system
+		function applyThemeMeta(theme) {
+			var color = theme === 'dark' ? '#0d1412' : '#f4f7f5';
+			document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+				meta.setAttribute('content', color);
+			});
+		}
 		var themeToggle = header && header.querySelector('#theme-toggle');
 		if (themeToggle) {
+			function setThemeLabel(theme) {
+				themeToggle.setAttribute(
+					'aria-label',
+					theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+				);
+			}
+			setThemeLabel(root.dataset.theme === 'dark' ? 'dark' : 'light');
+			applyThemeMeta(root.dataset.theme === 'dark' ? 'dark' : 'light');
 			themeToggle.addEventListener('click', function () {
 				var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
 				root.dataset.theme = next;
+				setThemeLabel(next);
+				applyThemeMeta(next);
 				try {
 					localStorage.setItem('theme', next);
 				} catch (e) {}
 			});
 		}
 
-		// mobile menu
+		// mobile menu — 200ms ease-out drop, visibility flips after the exit so
+		// the closed island is neither clickable nor tabbable; focus moves in on
+		// open and returns to the toggle on close; Escape and the scrim close
 		var menuButton = header && header.querySelector('#menu-toggle');
 		var menu = header && header.querySelector('#mobile-menu');
+		var scrim = header && header.querySelector('#menu-scrim');
 		if (menuButton && menu) {
 			function setMenu(open) {
-				menu.classList.toggle('hidden', !open);
+				menu.classList.toggle('open', open);
+				if (scrim) scrim.classList.toggle('open', open);
 				menuButton.setAttribute('aria-expanded', String(open));
 				menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 				var iconMenu = menuButton.querySelector('.icon-menu');
 				var iconClose = menuButton.querySelector('.icon-close');
 				if (iconMenu) iconMenu.classList.toggle('hidden', open);
 				if (iconClose) iconClose.classList.toggle('hidden', !open);
+				if (open) {
+					var first = menu.querySelector('button');
+					if (first) first.focus();
+				} else {
+					menuButton.focus();
+				}
 			}
 
 			menuButton.addEventListener('click', function () {
-				setMenu(menu.classList.contains('hidden'));
+				setMenu(!menu.classList.contains('open'));
 			});
 
 			menu.querySelectorAll('button').forEach(function (link) {
 				link.addEventListener('click', function () {
 					setMenu(false);
 				});
+			});
+
+			if (scrim) {
+				scrim.addEventListener('click', function () {
+					setMenu(false);
+				});
+			}
+
+			document.addEventListener('keydown', function (event) {
+				if (event.key === 'Escape' && menu.classList.contains('open')) setMenu(false);
 			});
 		}
 

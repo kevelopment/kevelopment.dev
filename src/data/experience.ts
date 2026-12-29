@@ -15,21 +15,21 @@ export interface ExperienceEntry {
 export const experience: ExperienceEntry[] = [
 	{
 		role: 'Freelance Software Developer',
-		company: 'Kevelopment — Software Development & Consulting',
+		company: 'Kevelopment · Software Development & Consulting',
 		period: '03/2021 — Present',
 		current: true,
 		paragraphs: [
-			'As a freelance software engineer, I ship complete products — from mobile to frontend to backend.',
-			'Fast, AI-assisted development paired with a designer’s quality bar — every papercut fixed.',
+			'As a freelance software engineer, I ship complete products across mobile, web and desktop.',
+			'Fast, AI-assisted development paired with a designer’s quality bar.',
 		],
 	},
 	{
 		role: 'IT Consultant',
 		company: 'Lufthansa Industry Solutions TS GmbH',
 		period: '12/2019 — 12/2020',
-		intro: 'Full-stack JavaScript developer and consultant for Volkswagen AG — global-scale applications:',
-		bullets: [
-			'Agile 3D real-time rendering project modernizing the media-on-demand solution of the Online-Car-Configurator',
+			intro: 'Full-stack JavaScript developer and consultant for Volkswagen AG, on global-scale applications:',
+			bullets: [
+				'Real-time 3D rendering modernizing the Online-Car-Configurator’s media-on-demand solution',
 			'Automated end-to-end tests for the established frontends',
 		],
 	},
