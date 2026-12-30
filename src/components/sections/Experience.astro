@@ -74,18 +74,6 @@ const nodeStyles = [
 						<stop offset=".35" stop-color="var(--secondary)" stop-opacity=".5" />
 						<stop offset="1" stop-color="var(--secondary)" stop-opacity="0" />
 					</radialGradient>
-					<!-- nebula knots: soft coloured clouds tucked against the
-					     band, like the contact section's galaxy -->
-					<radialGradient id="neb-accent">
-						<stop offset="0" stop-color="var(--accent)" stop-opacity=".5" />
-						<stop offset=".4" stop-color="var(--accent)" stop-opacity=".22" />
-						<stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
-					</radialGradient>
-					<radialGradient id="neb-secondary">
-						<stop offset="0" stop-color="var(--secondary)" stop-opacity=".45" />
-						<stop offset=".4" stop-color="var(--secondary)" stop-opacity=".18" />
-						<stop offset="1" stop-color="var(--secondary)" stop-opacity="0" />
-					</radialGradient>
 					<filter id="traj-blur-lg" x="-120%" y="-15%" width="340%" height="130%">
 						<feGaussianBlur stdDeviation="12" />
 					</filter>
@@ -105,7 +93,7 @@ const nodeStyles = [
 				<path class="traj-band" d="" fill="url(#traj-band-gradient)" opacity=".22" filter="url(#traj-blur-md)" />
 				<g clip-path="url(#traj-clip)">
 					<path class="traj-line" d="" fill="none" stroke="url(#traj-gradient)" stroke-width="1.5" stroke-linecap="round" pathLength="1" />
-					<path class="traj-flow" d="" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" pathLength="1" />
+					<path class="traj-flow" d="" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" pathLength="1" filter="url(#traj-blur-sm)" />
 					<g class="traj-stars"></g>
 					<g class="traj-deco"></g>
 				</g>
@@ -396,38 +384,23 @@ const nodeStyles = [
 		stroke-dashoffset: 0;
 	}
 
-	/* light pulses travel along the core line: the trail reads as a current */
+	/* one soft shimmer glides along the core line now and then — a hint of
+	   current, not a running dash train */
 	.traj-flow {
-		stroke-dasharray: 0.02 0.1;
-		opacity: 0.5;
-		animation: traj-flow 7s linear infinite;
+		stroke-dasharray: 0.012 0.988;
+		opacity: 0.4;
+		animation: traj-flow 11s linear infinite;
 	}
 	@keyframes traj-flow {
 		to {
-			stroke-dashoffset: -0.12;
-		}
-	}
-	/* nebula knots breathe slowly */
-	.traj-neb {
-		animation: traj-neb 9s ease-in-out infinite alternate;
-	}
-	@keyframes traj-neb {
-		from {
-			opacity: 0.35;
-		}
-		to {
-			opacity: 0.7;
+			stroke-dashoffset: 1;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.traj-flow {
 			animation: none;
-			opacity: 0.35;
-		}
-		.traj-neb {
-			animation: none;
-			opacity: 0.5;
+			opacity: 0.25;
 		}
 		.traj-node {
 			scale: 1;
@@ -488,7 +461,7 @@ const nodeStyles = [
 		// four-point sparkle, unit radius — scaled per star
 		var SPARKLE =
 			'M0,-1C0.18,-0.32 0.32,-0.18 1,0C0.32,0.18 0.18,0.32 0,1C-0.18,0.32 -0.32,0.18 -1,0C-0.32,-0.18 -0.18,-0.32 0,-1Z';
-		var DENT = 18; // lateral sway between planets — dents, not zigzag
+		var DENT = 46; // lateral sweep between planets — a spiral arm's curve
 
 		function draw() {
 			var rows = Array.prototype.filter.call(
@@ -547,8 +520,8 @@ const nodeStyles = [
 			// at the present, narrowing toward the origin — blurred so the side
 			// edges dissolve into the dust instead of cutting
 			var narrow = window.matchMedia('(max-width: 639px)').matches;
-			var wTop = (narrow ? 28 : 40) / 2;
-			var wBot = 6;
+			var wTop = (narrow ? 52 : 80) / 2;
+			var wBot = 10;
 			var steps = 28;
 			var leftPts = [];
 			var rightPts = [];
@@ -578,14 +551,14 @@ const nodeStyles = [
 			// galactic plane, thinning toward the edges — with bright stars
 			// punctuating it, each twinkling on its own clock
 			while (starsEl.firstChild) starsEl.removeChild(starsEl.firstChild);
-			function dustStar(at: number, spread: number, bright: boolean) {
+			function dustStar(at: number, spread: number, bright: boolean, lane = 0) {
 				var p = lineEl.getPointAtLength(at);
 				var p2 = lineEl.getPointAtLength(Math.min(at + 2, length));
 				var p1 = lineEl.getPointAtLength(Math.max(at - 2, 0));
 				var tx = p2.x - p1.x;
 				var ty = p2.y - p1.y;
 				var tl = Math.hypot(tx, ty) || 1;
-				var j = (Math.random() + Math.random() - 1) * spread;
+				var j = (Math.random() + Math.random() - 1) * spread + lane;
 				var x = p.x + (-ty / tl) * j;
 				var y = p.y + (tx / tl) * j;
 				// same tint mix as the CosmicField starfield
@@ -647,23 +620,15 @@ const nodeStyles = [
 			for (s = 40 + Math.random() * 50; s < length; s += 50 + Math.random() * 80) {
 				dustStar(s, 18 + Math.random() * 10, false);
 			}
+			// spiral dust lane: a thinner companion filament hugging one side
+			// of the spine, like the dark lanes beside a bright arm
+			for (s = 16 + Math.random() * 16; s < length; s += 12 + Math.random() * 16) {
+				dustStar(s, 5, false, 15 - 8 * (s / length));
+			}
 
 			// beacon stars drifting between the stops, parked off the core
 			// line inside the band
 			while (decoEl.firstChild) decoEl.removeChild(decoEl.firstChild);
-			// nebula knots along the band: coloured matter, not grey fog
-			for (var ni = 0; ni < 3; ni++) {
-				var nt = 0.18 + ni * 0.3 + Math.random() * 0.12;
-				var np = lineEl.getPointAtLength(nt * length);
-				var neb = document.createElementNS(SVG_NS, 'circle');
-				neb.setAttribute('cx', String(np.x + (Math.random() - 0.5) * 24));
-				neb.setAttribute('cy', String(np.y + (Math.random() - 0.5) * 10));
-				neb.setAttribute('r', String(26 + Math.random() * 16));
-				neb.setAttribute('fill', 'url(#' + (ni % 2 === 0 ? 'neb-accent' : 'neb-secondary') + ')');
-				neb.setAttribute('class', 'traj-neb');
-				neb.style.animationDelay = -ni * 3 + 's';
-				decoEl.appendChild(neb);
-			}
 			for (var gi = 0; gi < pts.length - 1; gi++) {
 				var ga = pts[gi];
 				var gb = pts[gi + 1];
