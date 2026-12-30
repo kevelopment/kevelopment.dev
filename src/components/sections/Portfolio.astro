@@ -99,7 +99,9 @@ import { projects, stackLabels } from '../../data/projects';
 	   competes with the work itself. */
 	.amb {
 		position: absolute;
-		inset: -96px 0;
+		/* wider than the container so the enlarged galaxy spills into the page
+		   margins; the section's overflow-hidden trims it at the viewport */
+		inset: -96px -20%;
 		pointer-events: none;
 		z-index: 0;
 	}
@@ -132,13 +134,11 @@ import { projects, stackLabels } from '../../data/projects';
 	const isDark = () => root.dataset.theme !== 'light';
 
 	function fit(canvas: HTMLCanvasElement) {
-		const parent = canvas.parentElement;
-		if (!parent) return { w: 0, h: 0 };
-		const r = parent.getBoundingClientRect();
+		// the CSS box comes from .amb's inset; measure it instead of the parent so
+		// the oversized spill into the margins is actually drawable
+		const r = canvas.getBoundingClientRect();
 		canvas.width = Math.round(r.width * DPR);
 		canvas.height = Math.round(r.height * DPR);
-		canvas.style.width = r.width + 'px';
-		canvas.style.height = r.height + 'px';
 		return { w: r.width, h: r.height };
 	}
 
@@ -189,12 +189,16 @@ import { projects, stackLabels } from '../../data/projects';
 		const dark = {
 			warm: sprite('rgba(214,255,250,0.85)', 'rgba(127,212,206,0.35)', 'rgba(127,212,206,0.12)'),
 			cool: sprite('rgba(120,190,220,0.6)', 'rgba(52,110,140,0.22)', 'rgba(40,92,120,0.08)'),
+			coreWarm: 'rgba(214,255,250,0.9)',
+			coreCool: 'rgba(150,210,235,0.8)',
 			washIn: 'rgba(88,189,183,0.07)',
 			washMid: 'rgba(40,92,120,0.04)',
 		};
 		const light = {
 			warm: sprite('rgba(23,84,96,0.5)', 'rgba(39,92,106,0.22)', 'rgba(39,92,106,0)'),
 			cool: sprite('rgba(52,110,140,0.35)', 'rgba(52,110,140,0.14)', 'rgba(52,110,140,0)'),
+			coreWarm: 'rgba(23,84,96,0.8)',
+			coreCool: 'rgba(39,92,106,0.7)',
 			washIn: 'rgba(88,189,183,0.16)',
 			washMid: 'rgba(40,92,120,0.09)',
 		};
@@ -209,7 +213,7 @@ import { projects, stackLabels } from '../../data/projects';
 			ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 			ctx.clearRect(0, 0, size.w, size.h);
 			const pal = isDark() ? dark : light;
-			const R = Math.min(size.w * 0.5, 560);
+			const R = Math.min(size.w * 0.62, 780);
 			const cx = size.w / 2;
 			// center on the grid's vertical middle — the gutter between the card
 			// rows — measured live so heading height and row wrap never offset it
@@ -243,21 +247,37 @@ import { projects, stackLabels } from '../../data/projects';
 				const x = Math.cos(a) * p[0] * R;
 				const z = Math.sin(a) * p[0] * R;
 				const depth = (z / R + 1) / 2;
+				const sx = cx + x;
+				const sy = cy + z * 0.42;
+				const warmP = p[0] < 0.34;
+				// halo sprite gives the nebula body; the crisp core arc below is
+				// what reads as sharp — blur belongs to the card glass, not here
 				const rad = (2.5 + 5 * (1 - p[0])) * (0.6 + depth * 0.8);
-				ctx.globalAlpha = (0.07 + 0.26 * depth) * SUBTLE * alphaMul() * (p[2] ? 1 : 1.4);
-				const img = p[0] < 0.34 ? pal.warm : pal.cool;
-				ctx.drawImage(img, cx + x - rad * 3, cy + z * 0.42 - rad * 3, rad * 6, rad * 6);
+				ctx.globalAlpha = (0.07 + 0.26 * depth) * SUBTLE * 0.6 * alphaMul() * (p[2] ? 1 : 1.4);
+				ctx.drawImage(warmP ? pal.warm : pal.cool, sx - rad * 3, sy - rad * 3, rad * 6, rad * 6);
+				ctx.globalAlpha = (0.18 + 0.55 * depth) * (p[2] ? 1 : 1.3);
+				ctx.beginPath();
+				ctx.arc(sx, sy, 0.5 + 1.1 * (1 - p[0]) * (0.6 + depth * 0.8), 0, 6.2832);
+				ctx.fillStyle = warmP ? pal.coreWarm : pal.coreCool;
+				ctx.fill();
 			}
 			for (const st of stars) {
 				const sa = st[1] + spin * (1.7 - st[0]);
 				const tx = Math.cos(sa) * st[0] * R;
 				const tz = Math.sin(sa) * st[0] * R;
+				const sx = cx + tx;
+				const sy = cy + tz * 0.42;
 				const depth = (tz / R + 1) / 2;
 				const tw = 0.7 + 0.3 * Math.sin(now * 0.0012 + st[2]);
-				ctx.globalAlpha = (0.3 + 0.45 * depth) * SUBTLE * tw * alphaMul();
+				const warmP = st[0] < 0.7;
+				ctx.globalAlpha = (0.3 + 0.45 * depth) * SUBTLE * 0.55 * tw * alphaMul();
 				const srad = st[3] * (0.7 + depth * 0.6);
-				const img = st[0] < 0.7 ? pal.warm : pal.cool;
-				ctx.drawImage(img, cx + tx - srad * 3, cy + tz * 0.42 - srad * 3, srad * 6, srad * 6);
+				ctx.drawImage(warmP ? pal.warm : pal.cool, sx - srad * 3, sy - srad * 3, srad * 6, srad * 6);
+				ctx.globalAlpha = (0.35 + 0.55 * depth) * tw;
+				ctx.beginPath();
+				ctx.arc(sx, sy, st[3] * 0.7, 0, 6.2832);
+				ctx.fillStyle = warmP ? pal.coreWarm : pal.coreCool;
+				ctx.fill();
 			}
 			ctx.globalAlpha = 1;
 			ctx.globalCompositeOperation = 'source-over';
