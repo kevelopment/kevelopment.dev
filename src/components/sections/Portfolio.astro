@@ -99,9 +99,9 @@ import { projects, stackLabels } from '../../data/projects';
 	   competes with the work itself. */
 	.amb {
 		position: absolute;
-		/* wider than the container so the enlarged galaxy spills into the page
-		   margins; the section's overflow-hidden trims it at the viewport */
-		inset: -96px -20%;
+		/* canvas is a replaced element: inset alone leaves it at its intrinsic
+		   600x300, so fit() sets the CSS box from the parent rect */
+		inset: -96px 0;
 		pointer-events: none;
 		z-index: 0;
 	}
@@ -134,12 +134,16 @@ import { projects, stackLabels } from '../../data/projects';
 	const isDark = () => root.dataset.theme !== 'light';
 
 	function fit(canvas: HTMLCanvasElement) {
-		// the CSS box comes from .amb's inset; measure it instead of the parent so
-		// the oversized spill into the margins is actually drawable
-		const r = canvas.getBoundingClientRect();
-		canvas.width = Math.round(r.width * DPR);
-		canvas.height = Math.round(r.height * DPR);
-		return { w: r.width, h: r.height };
+		const parent = canvas.parentElement;
+		if (!parent) return { w: 0, h: 0 };
+		const r = parent.getBoundingClientRect();
+		const w = r.width;
+		const h = r.height + 192;
+		canvas.style.width = w + 'px';
+		canvas.style.height = h + 'px';
+		canvas.width = Math.round(w * DPR);
+		canvas.height = Math.round(h * DPR);
+		return { w, h };
 	}
 
 	function sprite(inner: string, mid: string, outer: string) {
@@ -191,16 +195,20 @@ import { projects, stackLabels } from '../../data/projects';
 			cool: sprite('rgba(120,190,220,0.6)', 'rgba(52,110,140,0.22)', 'rgba(40,92,120,0.08)'),
 			coreWarm: 'rgba(214,255,250,0.9)',
 			coreCool: 'rgba(150,210,235,0.8)',
-			washIn: 'rgba(88,189,183,0.1)',
-			washMid: 'rgba(40,92,120,0.06)',
+			washIn: 'rgba(88,189,183,0.28)',
+			washMid: 'rgba(40,92,120,0.16)',
+			// soft cloud lobes along the disc: the wash alone reads as nothing,
+			// these give the nebula visible volume
+			lobe: ['rgba(88,189,183,0.16)', 'rgba(52,110,140,0.14)', 'rgba(156,197,161,0.1)'],
 		};
 		const light = {
 			warm: sprite('rgba(23,84,96,0.5)', 'rgba(39,92,106,0.22)', 'rgba(39,92,106,0)'),
 			cool: sprite('rgba(52,110,140,0.35)', 'rgba(52,110,140,0.14)', 'rgba(52,110,140,0)'),
 			coreWarm: 'rgba(23,84,96,0.8)',
 			coreCool: 'rgba(39,92,106,0.7)',
-			washIn: 'rgba(88,189,183,0.2)',
-			washMid: 'rgba(40,92,120,0.12)',
+			washIn: 'rgba(88,189,183,0.32)',
+			washMid: 'rgba(40,92,120,0.2)',
+			lobe: ['rgba(39,92,106,0.1)', 'rgba(52,110,140,0.09)', 'rgba(88,189,183,0.08)'],
 		};
 		const SUBTLE = 0.95;
 		// light surfaces swallow the same alphas that read on dark
@@ -244,6 +252,23 @@ import { projects, stackLabels } from '../../data/projects';
 			// additive glow reads as luminous mass on dark; on light the same
 			// sprites would blow out, so they composite normally and deeper
 			ctx.globalCompositeOperation = isDark() ? 'lighter' : 'source-over';
+			// cloud lobes ride the disc so the nebula has a body, not just dots
+			const lobes: [number, number, number, number][] = [
+				[0.45, 0.3, 300, 0],
+				[0.7, 2.4, 260, 1],
+				[0.5, 4.5, 280, 2],
+				[0.25, 1.2, 220, 1],
+			];
+			for (const [rr, aa, lr, ci] of lobes) {
+				const la = aa + spin * 0.9;
+				const lx = cx + Math.cos(la) * rr * R;
+				const ly = cy + Math.sin(la) * rr * R * 0.42;
+				const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
+				lg.addColorStop(0, pal.lobe[ci]);
+				lg.addColorStop(1, 'rgba(0,0,0,0)');
+				ctx.fillStyle = lg;
+				ctx.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+			}
 			for (const p of pts) {
 				const a = p[1] + spin * (1.7 - p[0]);
 				const x = Math.cos(a) * p[0] * R;
@@ -319,7 +344,7 @@ import { projects, stackLabels } from '../../data/projects';
 		function resize() {
 			size = fit(canvas);
 			motes.length = 0;
-			for (let i = 0; i < 46; i++) {
+			for (let i = 0; i < 30; i++) {
 				motes.push({
 					x: Math.random() * size.w,
 					y: Math.random() * size.h,
@@ -327,7 +352,7 @@ import { projects, stackLabels } from '../../data/projects';
 					v: 8 + Math.random() * 10,
 					w: 0.3 + Math.random() * 0.7,
 					ph: Math.random() * 6.283,
-					a: 0.08 + Math.random() * 0.22,
+					a: 0.05 + Math.random() * 0.12,
 				});
 			}
 		}
