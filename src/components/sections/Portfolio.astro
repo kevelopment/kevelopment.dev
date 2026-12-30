@@ -12,7 +12,7 @@ import { projects, stackLabels } from '../../data/projects';
 			<div class="eclipse-sun" aria-hidden="true"></div>
 			<div class="eclipse-sweep" aria-hidden="true"></div>
 
-			<div class="relative z-[1] grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="relative z-[1] grid gap-4 sm:grid-cols-2 md:grid-cols-3">
 				{
 					projects.map((project) => (
 						<article
@@ -101,9 +101,9 @@ import { projects, stackLabels } from '../../data/projects';
 		--suny: 14%;
 		--sx: 50%;
 		--sy: 14%;
-		/* light-theme bloom: accent tint, normal blending */
-		--sun-core: color-mix(in srgb, var(--accent-strong) 38%, white);
-		--sun-halo: color-mix(in srgb, var(--accent) 22%, transparent);
+		/* light-theme bloom: translucent accent tint, normal blending */
+		--sun-core: color-mix(in srgb, var(--accent-strong) 30%, transparent);
+		--sun-halo: color-mix(in srgb, var(--accent) 14%, transparent);
 		--sweep-tint: color-mix(in srgb, var(--accent) 8%, transparent);
 	}
 
@@ -122,7 +122,9 @@ import { projects, stackLabels } from '../../data/projects';
 		height: 320px;
 		border-radius: 50%;
 		pointer-events: none;
-		z-index: 0;
+		/* above the card layer: the light washes over the cards as it crosses,
+		   instead of vanishing behind them mid-traverse */
+		z-index: 3;
 		filter: blur(28px);
 		background: radial-gradient(circle, var(--sun-core) 0%, var(--sun-halo) 42%, transparent 70%);
 	}
@@ -192,17 +194,20 @@ import { projects, stackLabels } from '../../data/projects';
 				const ux = 70 * ct;
 				const uy = 38 * st;
 				const x = 50 + ux * 0.985 + uy * 0.174;
-				const y = 50 - ux * 0.174 + uy * 0.985;
+				// vertical band anchored to the viewport, not the stage: the arc dips
+				// and tilts in screen space so the light reads left→right across the
+				// cards instead of rising off the top of the screen mid-traverse
+				const yVh = (44 - 16 * Math.sin(Math.PI * p) - 6 * p) / 100;
+				const yPx = yVh * vh - re.top;
 				stage.style.setProperty('--sunx', x + '%');
-				stage.style.setProperty('--suny', y + '%');
+				stage.style.setProperty('--suny', yPx + 'px');
 				stage.style.setProperty('--sx', x + '%');
-				stage.style.setProperty('--sy', y + '%');
+				stage.style.setProperty('--sy', yPx + 'px');
+				const sunX = (x / 100) * re.width;
 				cards.forEach((card) => {
 					const rc = card.getBoundingClientRect();
-					const cxp = (((rc.left + rc.width / 2 - re.left) / re.width) * 100);
-					const cyp = (((rc.top + rc.height / 2 - re.top) / re.height) * 100);
-					const dx = ((x - cxp) * re.width) / 100;
-					const dy = ((y - cyp) * re.height) / 100;
+					const dx = sunX - (rc.left + rc.width / 2 - re.left);
+					const dy = yPx - (rc.top + rc.height / 2 - re.top);
 					card.classList.toggle('lit', Math.hypot(dx, dy) < rc.width * 0.85);
 				});
 			};
