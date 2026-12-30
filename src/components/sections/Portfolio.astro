@@ -97,10 +97,11 @@ import { projects, stackLabels } from '../../data/projects';
 	   an angle) across the grid, scroll-linked and reversible; hidden parked
 	   off-screen at both ends of the traverse */
 	.eclipse-stage {
-		--sunx: 50%;
-		--suny: 14%;
-		--sx: 50%;
-		--sy: 14%;
+		/* pre-JS / no-JS park: fully off-screen left, bottom of the band */
+		--sunx: -20%;
+		--suny: 62%;
+		--sx: -20%;
+		--sy: 62%;
 		/* light-theme bloom: translucent accent tint, normal blending */
 		--sun-core: color-mix(in srgb, var(--accent-strong) 30%, transparent);
 		--sun-halo: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -143,9 +144,14 @@ import { projects, stackLabels } from '../../data/projects';
 			var(--sweep-tint),
 			transparent 70%
 		);
-		/* fade the box's top edge: the gradient still has alpha there and an
-		   unfeathered cut shows as a horizontal seam above the card row */
-		mask-image: linear-gradient(to bottom, transparent, #000 140px);
+		/* feather every box edge: the gradient still has alpha where the box is
+		   cut, and an unfeathered cut shows as a straight seam (top row above
+		   the cards, plus right/bottom when the light parks near an end) */
+		mask-image:
+			linear-gradient(to bottom, transparent, #000 140px, #000 calc(100% - 140px), transparent),
+			linear-gradient(to right, transparent, #000 140px, #000 calc(100% - 140px), transparent);
+		mask-composite: intersect;
+		-webkit-mask-composite: source-in;
 	}
 
 	:root[data-theme='dark'] .eclipse-sweep {
@@ -194,11 +200,11 @@ import { projects, stackLabels } from '../../data/projects';
 				const ux = 70 * ct;
 				const uy = 38 * st;
 				const x = 50 + ux * 0.985 + uy * 0.174;
-				// vertical band anchored to the viewport, not the stage: the arc dips
-				// and tilts in screen space so the light reads left→right across the
-				// cards instead of rising off the top of the screen mid-traverse
-				const yVh = (44 - 16 * Math.sin(Math.PI * p) - 6 * p) / 100;
-				const yPx = yVh * vh - re.top;
+				// stage-relative band, kept low and flat: enters bottom-left inside the
+				// section, peaks top-center, leaves mid-right; stage-relative so the
+				// light never floats over the previous section before entry
+				const yPct = 62 - 32 * Math.sin(Math.PI * p) - 17 * p;
+				const yPx = (yPct / 100) * re.height;
 				stage.style.setProperty('--sunx', x + '%');
 				stage.style.setProperty('--suny', yPx + 'px');
 				stage.style.setProperty('--sx', x + '%');
