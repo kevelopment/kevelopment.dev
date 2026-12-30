@@ -13,9 +13,8 @@
  *   page-wide; gestures starting on text (I-beam) stay silent. Page-level
  *   user-select: none keeps native selection to real text elements, so the
  *   trail never gets cut off mid-drag by accidental selections
- * - occasional shooting stars with gradient trails
  *
- * Perf: DPR capped at 2, dust capped at 240, max 2 meteors; the loop pauses
+ * Perf: DPR capped at 2, dust capped at 240; the loop pauses
  * when the tab is hidden. prefers-reduced-motion renders a static starfield.
  */
 ---
@@ -69,14 +68,6 @@
 		color: string;
 	}
 
-	interface Meteor {
-		x: number;
-		y: number;
-		vx: number;
-		vy: number;
-		life: number;
-	}
-
 	function initCosmicField(canvas: HTMLCanvasElement) {
 		const context = canvas.getContext('2d');
 		if (!context) return;
@@ -99,8 +90,6 @@
 		let height = 0;
 		let stars: Star[] = [];
 		let dust: Dust[] = [];
-		let meteors: Meteor[] = [];
-		let nextMeteorAt = performance.now() + 2500;
 		let raf = 0;
 		let running = false;
 		let scrollDepth = 0;
@@ -249,29 +238,6 @@
 				if (p.life >= p.maxLife) dust.splice(i, 1);
 			}
 
-			const now = performance.now();
-			if (now > nextMeteorAt && meteors.length < 2) {
-				const fromLeft = Math.random() < 0.5;
-				const speed = 9 + Math.random() * 5;
-				const angle = (20 + Math.random() * 20) * (Math.PI / 180);
-				meteors.push({
-					x: fromLeft ? Math.random() * width * 0.4 : width - Math.random() * width * 0.4,
-					y: Math.random() * height * 0.35,
-					vx: fromLeft ? Math.cos(angle) * speed : -Math.cos(angle) * speed,
-					vy: Math.sin(angle) * speed,
-					life: 0,
-				});
-				nextMeteorAt = now + 5000 + Math.random() * 6000;
-			}
-			for (let i = meteors.length - 1; i >= 0; i--) {
-				const m = meteors[i];
-				m.x += m.vx;
-				m.y += m.vy;
-				m.life++;
-				if (m.x < -140 || m.x > width + 140 || m.y > height + 140 || m.life > 140) {
-					meteors.splice(i, 1);
-				}
-			}
 		}
 
 		function draw(t: number) {
@@ -431,26 +397,6 @@
 				ctx.fillRect(p.x, p.y, p.size, p.size);
 			}
 
-			// shooting stars
-			for (const m of meteors) {
-				const tailX = m.x - m.vx * 9;
-				const tailY = m.y - m.vy * 9;
-				const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-				grad.addColorStop(0, rgba(colors.starlight, 0.9));
-				grad.addColorStop(0.3, rgba(colors.accent, 0.5));
-				grad.addColorStop(1, rgba(colors.accent, 0));
-				ctx.strokeStyle = grad;
-				ctx.lineWidth = 1.6;
-				ctx.beginPath();
-				ctx.moveTo(m.x, m.y);
-				ctx.lineTo(tailX, tailY);
-				ctx.stroke();
-
-				ctx.fillStyle = rgba(colors.starlight, 0.95);
-				ctx.beginPath();
-				ctx.arc(m.x, m.y, 1.6, 0, Math.PI * 2);
-				ctx.fill();
-			}
 		}
 
 		function step(t: number) {

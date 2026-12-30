@@ -152,12 +152,12 @@ import { projects, stackLabels } from '../../data/projects';
 		// drifting particle trails crossing left to right behind the cards —
 		// the floaters that used to wander the contact nebula live here now
 		const drift: { x: number; y: number; v: number; a: number; w: number; ph: number }[] = [];
-		for (let i = 0; i < 26; i++) {
+		for (let i = 0; i < 34; i++) {
 			drift.push({
 				x: Math.random(),
 				y: Math.random(),
 				v: 0.015 + Math.random() * 0.04,
-				a: 0.1 + Math.random() * 0.22,
+				a: 0.14 + Math.random() * 0.3,
 				w: 0.5 + Math.random() * 0.9,
 				ph: Math.random() * 6.283,
 			});
@@ -168,15 +168,15 @@ import { projects, stackLabels } from '../../data/projects';
 		function resize() {
 			size = fit(canvas);
 			motes.length = 0;
-			for (let i = 0; i < 30; i++) {
+			for (let i = 0; i < 46; i++) {
 				motes.push({
 					x: Math.random() * size.w,
 					y: Math.random() * size.h,
-					s: 0.8 + Math.random() * 1.6,
+					s: 1 + Math.random() * 2,
 					v: 8 + Math.random() * 10,
 					w: 0.3 + Math.random() * 0.7,
 					ph: Math.random() * 6.283,
-					a: 0.05 + Math.random() * 0.12,
+					a: 0.09 + Math.random() * 0.2,
 				});
 			}
 		}
@@ -207,7 +207,7 @@ import { projects, stackLabels } from '../../data/projects';
 			for (const d of drift) {
 				if (!reduce) {
 					d.x += d.v * dt;
-					d.y += Math.sin((t / 1000) * 0.3 + d.ph) * 0.004 * dt;
+					d.y += Math.sin((t / 1000) * 0.3 + d.ph) * 0.012 * dt;
 					if (d.x > 1.05) {
 						d.x = -0.05;
 						d.y = Math.random();
@@ -217,8 +217,8 @@ import { projects, stackLabels } from '../../data/projects';
 				const sy = d.y * size.h;
 				for (let k = 0; k < 3; k++) {
 					ctx.beginPath();
-					ctx.arc(sx - k * 5, sy, d.w * (1 - k * 0.25), 0, 6.2832);
-					ctx.fillStyle = `rgba(${ink},${(d.a * (1 - k * 0.3) * inkMul).toFixed(3)})`;
+					ctx.arc(sx - k * 3.5, sy, d.w * (1 - k * 0.3), 0, 6.2832);
+					ctx.fillStyle = `rgba(${ink},${(d.a * (1 - k * 0.35) * inkMul).toFixed(3)})`;
 					ctx.fill();
 				}
 			}

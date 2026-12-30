@@ -136,6 +136,7 @@ import { profile } from '../../data/profile';
 		type P = {
 			x: number; y: number; tx: number; ty: number;
 			a: number; w: number; tint: number; ph: number; len: number;
+			solo: boolean;
 		};
 		const pts: P[] = [];
 		for (const fil of fils) {
@@ -164,6 +165,7 @@ import { profile } from '../../data/profile';
 					tint: fil.tint,
 					ph: rand() * 6.2832,
 					len: 6 + rand() * 14,
+					solo: rand() < 0.35,
 				});
 			}
 		}
@@ -262,22 +264,29 @@ import { profile } from '../../data/profile';
 				const tw = 0.75 + 0.25 * Math.sin(now * 0.0009 + q.ph);
 				const hl = q.len * (0.5 + depth * 0.7);
 				const spr = spritesPal[q.tint];
-				const beads: [number, number][] = [
-					[-1, 0.45],
-					[0, 1],
-					[1, 0.45],
-				];
-				for (const [k, wgt] of beads) {
-					const bx = sx + tx * hl * k;
-					const by = sy + ty * hl * 0.42 * k;
-					const r = q.w * (0.6 + depth * 0.8) * (k === 0 ? 2.6 : 1.8);
-					ctx.globalAlpha = q.a * (0.22 + 0.5 * depth) * tw * wgt * alphaMul();
-					ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
+				if (q.solo) {
+					// single soft body: no chain, so no stray row of dots
+					const r = q.w * (0.6 + depth * 0.8) * 2.2;
+					ctx.globalAlpha = q.a * (0.2 + 0.4 * depth) * tw * alphaMul();
+					ctx.drawImage(spr, sx - r * 2, sy - r * 2, r * 4, r * 4);
+				} else {
+					const beads: [number, number][] = [
+						[-0.6, 0.3],
+						[0, 1],
+						[0.6, 0.3],
+					];
+					for (const [k, wgt] of beads) {
+						const bx = sx + tx * hl * 0.7 * k;
+						const by = sy + ty * hl * 0.42 * 0.7 * k;
+						const r = q.w * (0.6 + depth * 0.8) * (k === 0 ? 2.6 : 1.8);
+						ctx.globalAlpha = q.a * (0.22 + 0.5 * depth) * tw * wgt * alphaMul();
+						ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
+					}
+					// faint halo ties the beads into one cluster
+					ctx.globalAlpha = q.a * (0.1 + 0.26 * depth) * tw * alphaMul();
+					const hr = hl * 1.2;
+					ctx.drawImage(spr, sx - hr, sy - hr * 0.6, hr * 2, hr * 1.2);
 				}
-				// faint halo ties the beads into one cluster
-				ctx.globalAlpha = q.a * (0.14 + 0.36 * depth) * tw * alphaMul();
-				const hr = hl * 1.4;
-				ctx.drawImage(spr, sx - hr, sy - hr * 0.6, hr * 2, hr * 1.2);
 				// crisp specks over the soft sprites: the cluster reads as
 				// matter with grain, not fog
 				ctx.fillStyle = `rgba(${p.tints[q.tint]},${(q.a * (0.28 + 0.4 * depth) * tw * alphaMul()).toFixed(3)})`;
