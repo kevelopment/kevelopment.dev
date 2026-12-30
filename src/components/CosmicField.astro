@@ -48,6 +48,10 @@
 		vy: number;
 		dir: number;
 		wellT: number;
+		orbA: number;
+		orbR: number;
+		orbE: number;
+		orbO: number;
 	}
 
 	// radius of the cursor gravity well (CSS px)
@@ -179,6 +183,10 @@
 					vy: 0,
 					dir: Math.random() < 0.5 ? -1 : 1,
 					wellT: 0,
+					orbA: 0,
+					orbR: 0,
+					orbE: 0,
+					orbO: 0,
 				};
 			});
 		}
@@ -265,43 +273,48 @@
 					const d = Math.hypot(dx, dy);
 					const inWell = wellOn && mouse.active && d < GRAVITY_RADIUS && d > 0.01;
 					if (inWell) {
-						// smoothstep falloff: the pull vanishes at the well edge
-						// and builds toward the cursor — weaker the farther a
-						// star sits from the pointer, no spike at the core
-						const t01 = Math.min(1, Math.max(0, 1 - d / GRAVITY_RADIUS));
-						const fall = t01 * t01 * (3 - 2 * t01);
+						// elliptical orbits with the cursor at one focus: each
+						// captured star settles onto its own ellipse, sized and
+						// oriented once so the path never jumps mid-flight
+						if (s.orbR === 0) {
+							s.orbR = 34 + Math.random() * 56;
+							s.orbE = 0.25 + Math.random() * 0.3;
+							s.orbO = Math.random() * Math.PI * 2;
+							s.orbA = Math.atan2(s.y - mouse.y, s.x - mouse.x);
+						}
 						// slow ramp-up: the well's influence eases in per star
 						// so nothing lurches the moment it enters
 						s.wellT += (1 - s.wellT) * 0.04;
-						const nx = dx / d;
-						const ny = dy / d;
-						const pull = fall * 0.05 * s.wellT;
-						// one steady swirl direction per star: a calm vortex,
-						// not the old per-frame wobble
-						const swirl = pull * 0.4 * s.dir;
-						// soft core: a short-range repulsion keeps the captured
-						// swarm a halo around the cursor instead of a single clump
-						const core = d < 24 ? (1 - d / 24) * 0.04 * s.wellT : 0;
-						s.vx += nx * (pull - core) - ny * swirl;
-						s.vy += ny * (pull - core) + nx * swirl;
-						// viscosity inside the well so stars settle into drift
-						// instead of slingshotting past the cursor
-						s.vx *= 0.93;
-						s.vy *= 0.93;
+						// Kepler-ish pacing: tighter orbits sweep faster
+						s.orbA += s.dir * (6.5 / Math.pow(s.orbR, 1.5)) * s.wellT;
+						const p = s.orbR * (1 - s.orbE * s.orbE);
+						const r = p / (1 + s.orbE * Math.cos(s.orbA));
+						const tx = mouse.x + r * Math.cos(s.orbA + s.orbO);
+						const ty = mouse.y + r * Math.sin(s.orbA + s.orbO);
+						const ease = 0.12 * s.wellT;
+						const ox = (tx - s.x) * ease;
+						const oy = (ty - s.y) * ease;
+						s.x += ox;
+						s.y += oy;
+						// carry the orbital step as velocity: on release the star
+						// coasts off along its orbit's tangent
+						s.vx = ox;
+						s.vy = oy;
 					} else {
 						s.wellT *= 0.9;
+						// orbit params reset once fully released
+						if (s.wellT < 0.05) s.orbR = 0;
+						s.vx *= 0.9;
+						s.vy *= 0.9;
+						// speed cap: coasting stars must not run away
+						const sp = Math.hypot(s.vx, s.vy);
+						if (sp > 0.9) {
+							s.vx = (s.vx / sp) * 0.9;
+							s.vy = (s.vy / sp) * 0.9;
+						}
+						s.x += s.vx;
+						s.y += s.vy;
 					}
-					s.vx *= 0.9;
-					s.vy *= 0.9;
-					// speed cap: repeated captures while the cursor moves
-					// must not pile velocity into a runaway
-					const sp = Math.hypot(s.vx, s.vy);
-					if (sp > 0.9) {
-						s.vx = (s.vx / sp) * 0.9;
-						s.vy = (s.vy / sp) * 0.9;
-					}
-					s.x += s.vx;
-					s.y += s.vy;
 				}
 				let px = s.x;
 				let py = s.y;
