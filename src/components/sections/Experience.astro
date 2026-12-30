@@ -43,10 +43,8 @@ const planets = [
 		<SectionHeading title="Four stops from student to freelance" subtitle="2014 — today" />
 
 		<div class="mt-16 grid gap-12 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16">
-			<div
-				class="reveal relative mx-auto aspect-square w-full max-w-[20rem] self-start lg:sticky lg:top-28 lg:max-w-none"
-				aria-hidden="true"
-			>
+			<div class="reveal relative self-start lg:sticky lg:top-0 lg:flex lg:h-svh lg:items-center">
+				<div class="relative mx-auto aspect-square w-full max-w-[20rem] lg:max-w-[24rem]" aria-hidden="true">
 				{
 					orbits.map((o, i) => (
 						<span
@@ -82,6 +80,7 @@ const planets = [
 						</div>
 					))
 				}
+				</div>
 			</div>
 
 			<ol class="space-y-10">
