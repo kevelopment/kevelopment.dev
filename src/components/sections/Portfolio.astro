@@ -13,7 +13,7 @@ import { projects, stackLabels } from '../../data/projects';
 			<SectionHeading title="Products that shipped" />
 		</div>
 
-		<div class="relative z-[1] mt-14 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+		<div class="pcgrid relative z-[1] mt-14">
 			{
 				projects.map((project) => (
 					<article
@@ -102,6 +102,24 @@ import { projects, stackLabels } from '../../data/projects';
 		inset: -96px 0;
 		pointer-events: none;
 		z-index: 0;
+	}
+
+	/* hand-rolled because Tailwind v4 sorts arbitrary min-[…] variants ahead of
+	   named breakpoints, letting sm:grid-cols-2 win the cascade at ≥1000px */
+	.pcgrid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1rem;
+	}
+	@media (min-width: 640px) {
+		.pcgrid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1000px) {
+		.pcgrid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 	}
 </style>
 
@@ -192,8 +210,13 @@ import { projects, stackLabels } from '../../data/projects';
 			const pal = isDark() ? dark : light;
 			const R = Math.min(size.w * 0.5, 560);
 			const cx = size.w / 2;
-			const cy = size.h * 0.34;
-			const wash = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.15);
+			// center on the grid: heading + mt-14 + top padding sit above it, so
+			// the visual middle of the canvas is roughly the grid's middle
+			const cy = size.h * 0.5;
+			// clamp the wash inside the canvas: an unclamped radial clips at the
+			// box edge and shows as a straight seam against the section above
+			const washR = Math.max(0, Math.min(R * 1.15, Math.min(cx, cy, size.w - cx, size.h - cy) - 8));
+			const wash = ctx.createRadialGradient(cx, cy, 0, cx, cy, washR);
 			wash.addColorStop(0, pal.washIn);
 			wash.addColorStop(0.55, pal.washMid);
 			wash.addColorStop(1, 'rgba(40,92,120,0)');
