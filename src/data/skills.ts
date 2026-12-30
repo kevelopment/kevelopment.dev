@@ -27,7 +27,6 @@ export const stackTools: StackTool[] = [
 	{ name: 'Tailwind', icon: 'Tailwindcss', layer: 'interface' },
 	{ name: 'Flutter', icon: 'Flutter', layer: 'interface' },
 	{ name: 'Swift', icon: 'Swift', layer: 'interface' },
-	{ name: 'Figma', icon: 'Figma', layer: 'interface' },
 ];
 
 export interface ProductRecipe {
