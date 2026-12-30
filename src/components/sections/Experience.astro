@@ -14,22 +14,22 @@ const nodeStyles = [
 	},
 
 	{
-		bg: 'repeating-linear-gradient(-15deg, color-mix(in srgb, var(--foreground) 12%, transparent) 0 3px, transparent 3px 7px), radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--foreground) 65%, transparent), color-mix(in srgb, var(--foreground) 35%, transparent))',
-		op: '0.9',
-		shadow: '0 0 24px -8px color-mix(in srgb, var(--foreground) 40%, transparent)',
+		bg: 'repeating-linear-gradient(-15deg, color-mix(in srgb, var(--accent) 30%, transparent) 0 3px, transparent 3px 7px), radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--secondary) 75%, transparent), color-mix(in srgb, var(--accent) 45%, transparent))',
+		op: '0.95',
+		shadow: '0 0 24px -8px color-mix(in srgb, var(--secondary) 55%, transparent)',
 		filter: '',
 	},
 
 	{
-		bg: 'radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--muted) 75%, transparent), color-mix(in srgb, var(--muted) 30%, transparent))',
-		op: '0.75',
-		shadow: 'inset -10px -8px 18px rgb(0 0 0 / 0.5)',
+		bg: 'radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--secondary) 70%, transparent), color-mix(in srgb, var(--accent) 35%, transparent))',
+		op: '0.85',
+		shadow: 'inset -10px -8px 18px rgb(0 0 0 / 0.35)',
 		filter: '',
 	},
 
 	{
-		bg: 'radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--muted) 60%, transparent), color-mix(in srgb, var(--muted) 20%, transparent))',
-		op: '0.6',
+		bg: 'radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--secondary) 25%, transparent))',
+		op: '0.7',
 		shadow: '',
 		filter: 'blur(0.8px)',
 	},
@@ -48,20 +48,21 @@ const nodeStyles = [
 			<svg class="traj-trail" aria-hidden="true">
 				<defs>
 					<linearGradient id="traj-gradient" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stop-color="var(--accent)" stop-opacity=".48" />
-						<stop offset="1" stop-color="var(--foreground)" stop-opacity=".14" />
+						<stop offset="0" stop-color="var(--accent)" stop-opacity=".55" />
+						<stop offset=".55" stop-color="var(--secondary)" stop-opacity=".4" />
+						<stop offset="1" stop-color="var(--accent)" stop-opacity=".28" />
 					</linearGradient>
 					<linearGradient id="traj-band-gradient" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stop-color="var(--accent)" stop-opacity=".22" />
-						<stop offset=".5" stop-color="var(--accent)" stop-opacity=".09" />
-						<stop offset="1" stop-color="var(--foreground)" stop-opacity=".04" />
+						<stop offset="0" stop-color="var(--accent)" stop-opacity=".3" />
+						<stop offset=".55" stop-color="var(--secondary)" stop-opacity=".15" />
+						<stop offset="1" stop-color="var(--secondary)" stop-opacity=".06" />
 					</linearGradient>
 					<!-- soft star dots: radial falloff instead of hard edges,
 					     mirroring the CosmicField starfield's look -->
 					<radialGradient id="dust-starlight">
-						<stop offset="0" stop-color="var(--foreground)" stop-opacity="1" />
-						<stop offset=".35" stop-color="var(--foreground)" stop-opacity=".5" />
-						<stop offset="1" stop-color="var(--foreground)" stop-opacity="0" />
+						<stop offset="0" stop-color="var(--dust-ink)" stop-opacity="1" />
+						<stop offset=".35" stop-color="var(--dust-ink)" stop-opacity=".5" />
+						<stop offset="1" stop-color="var(--dust-ink)" stop-opacity="0" />
 					</radialGradient>
 					<radialGradient id="dust-accent">
 						<stop offset="0" stop-color="var(--accent)" stop-opacity="1" />
@@ -71,6 +72,18 @@ const nodeStyles = [
 					<radialGradient id="dust-secondary">
 						<stop offset="0" stop-color="var(--secondary)" stop-opacity="1" />
 						<stop offset=".35" stop-color="var(--secondary)" stop-opacity=".5" />
+						<stop offset="1" stop-color="var(--secondary)" stop-opacity="0" />
+					</radialGradient>
+					<!-- nebula knots: soft coloured clouds tucked against the
+					     band, like the contact section's galaxy -->
+					<radialGradient id="neb-accent">
+						<stop offset="0" stop-color="var(--accent)" stop-opacity=".5" />
+						<stop offset=".4" stop-color="var(--accent)" stop-opacity=".22" />
+						<stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+					</radialGradient>
+					<radialGradient id="neb-secondary">
+						<stop offset="0" stop-color="var(--secondary)" stop-opacity=".45" />
+						<stop offset=".4" stop-color="var(--secondary)" stop-opacity=".18" />
 						<stop offset="1" stop-color="var(--secondary)" stop-opacity="0" />
 					</radialGradient>
 					<filter id="traj-blur-lg" x="-120%" y="-15%" width="340%" height="130%">
@@ -92,6 +105,7 @@ const nodeStyles = [
 				<path class="traj-band" d="" fill="url(#traj-band-gradient)" opacity=".22" filter="url(#traj-blur-md)" />
 				<g clip-path="url(#traj-clip)">
 					<path class="traj-line" d="" fill="none" stroke="url(#traj-gradient)" stroke-width="1.5" stroke-linecap="round" pathLength="1" />
+					<path class="traj-flow" d="" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" pathLength="1" />
 					<g class="traj-stars"></g>
 					<g class="traj-deco"></g>
 				</g>
@@ -382,7 +396,39 @@ const nodeStyles = [
 		stroke-dashoffset: 0;
 	}
 
+	/* light pulses travel along the core line: the trail reads as a current */
+	.traj-flow {
+		stroke-dasharray: 0.02 0.1;
+		opacity: 0.5;
+		animation: traj-flow 7s linear infinite;
+	}
+	@keyframes traj-flow {
+		to {
+			stroke-dashoffset: -0.12;
+		}
+	}
+	/* nebula knots breathe slowly */
+	.traj-neb {
+		animation: traj-neb 9s ease-in-out infinite alternate;
+	}
+	@keyframes traj-neb {
+		from {
+			opacity: 0.35;
+		}
+		to {
+			opacity: 0.7;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
+		.traj-flow {
+			animation: none;
+			opacity: 0.35;
+		}
+		.traj-neb {
+			animation: none;
+			opacity: 0.5;
+		}
 		.traj-node {
 			scale: 1;
 			opacity: 1;
@@ -411,6 +457,7 @@ const nodeStyles = [
 		if (!(plane instanceof HTMLElement) || !(trail instanceof SVGSVGElement)) return;
 
 		const line = trail.querySelector('.traj-line');
+		const flow = trail.querySelector('.traj-flow');
 		const stars = trail.querySelector('.traj-stars');
 		const deco = trail.querySelector('.traj-deco');
 		const bands = trail.querySelectorAll('.traj-band');
@@ -492,8 +539,9 @@ const nodeStyles = [
 				var cy = (a.y + b.y) / 2;
 				d += ' Q ' + cx + ' ' + cy + ' ' + b.x + ' ' + b.y;
 			}
-			lineEl.setAttribute('d', d);
-			var length = lineEl.getTotalLength();
+		lineEl.setAttribute('d', d);
+		if (flow instanceof SVGPathElement) flow.setAttribute('d', d);
+		var length = lineEl.getTotalLength();
 
 			// tapered galaxy plane: filled polygon hugging the core line — wide
 			// at the present, narrowing toward the origin — blurred so the side
@@ -603,6 +651,19 @@ const nodeStyles = [
 			// beacon stars drifting between the stops, parked off the core
 			// line inside the band
 			while (decoEl.firstChild) decoEl.removeChild(decoEl.firstChild);
+			// nebula knots along the band: coloured matter, not grey fog
+			for (var ni = 0; ni < 3; ni++) {
+				var nt = 0.18 + ni * 0.3 + Math.random() * 0.12;
+				var np = lineEl.getPointAtLength(nt * length);
+				var neb = document.createElementNS(SVG_NS, 'circle');
+				neb.setAttribute('cx', String(np.x + (Math.random() - 0.5) * 24));
+				neb.setAttribute('cy', String(np.y + (Math.random() - 0.5) * 10));
+				neb.setAttribute('r', String(26 + Math.random() * 16));
+				neb.setAttribute('fill', 'url(#' + (ni % 2 === 0 ? 'neb-accent' : 'neb-secondary') + ')');
+				neb.setAttribute('class', 'traj-neb');
+				neb.style.animationDelay = -ni * 3 + 's';
+				decoEl.appendChild(neb);
+			}
 			for (var gi = 0; gi < pts.length - 1; gi++) {
 				var ga = pts[gi];
 				var gb = pts[gi + 1];

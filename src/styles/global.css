@@ -37,6 +37,9 @@
 :root {
 	color-scheme: light;
 	--background: #f4f7f5;
+	/* trail dust ink: teal-leaning in light so the star river carries colour
+	   instead of grey ink; dark keeps plain foreground */
+	--dust-ink: color-mix(in srgb, var(--accent) 45%, var(--foreground));
 	--surface: #fbfcfb;
 	--elevated: #f2f6f3;
 	--foreground: #1c2724;
@@ -56,6 +59,7 @@
 :root[data-theme='dark'] {
 	color-scheme: dark;
 	--background: #0d1412;
+	--dust-ink: var(--foreground);
 	--surface: #151f1c;
 	--elevated: #1a2622;
 	--foreground: #e7ede9;
