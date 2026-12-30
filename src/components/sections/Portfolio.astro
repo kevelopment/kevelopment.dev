@@ -193,11 +193,14 @@ import { projects, stackLabels } from '../../data/projects';
 				// traverse spans ~1.2 viewport-heights of scroll: quick enough to read
 				// as a sweep, slow enough to track the section
 				const p = Math.min(1, Math.max(0, (vh - re.top) / (vh * 1.2)));
+				// start the cross a little into the traverse: the first tenth of the
+				// scroll lets the section settle before the light arrives
+				const pe = Math.min(1, Math.max(0, (p - 0.1) / 0.9));
 				// x crosses the actual viewport width (screen space), so the light leaves
 				// off the right edge; y stays a stage-relative low band, so the entry
 				// happens inside the section instead of floating over the one above
-				const sunSX = ((-25 + 150 * p) / 100) * vw;
-				const yPct = 62 - 32 * Math.sin(Math.PI * p) - 17 * p;
+				const sunSX = ((-25 + 150 * pe) / 100) * vw;
+				const yPct = 62 - 32 * Math.sin(Math.PI * pe) - 17 * pe;
 				const yPx = (yPct / 100) * re.height;
 				const sunSY = re.top + yPx;
 				const xPx = sunSX - re.left;
