@@ -191,16 +191,16 @@ import { projects, stackLabels } from '../../data/projects';
 			cool: sprite('rgba(120,190,220,0.6)', 'rgba(52,110,140,0.22)', 'rgba(40,92,120,0.08)'),
 			coreWarm: 'rgba(214,255,250,0.9)',
 			coreCool: 'rgba(150,210,235,0.8)',
-			washIn: 'rgba(88,189,183,0.07)',
-			washMid: 'rgba(40,92,120,0.04)',
+			washIn: 'rgba(88,189,183,0.1)',
+			washMid: 'rgba(40,92,120,0.06)',
 		};
 		const light = {
 			warm: sprite('rgba(23,84,96,0.5)', 'rgba(39,92,106,0.22)', 'rgba(39,92,106,0)'),
 			cool: sprite('rgba(52,110,140,0.35)', 'rgba(52,110,140,0.14)', 'rgba(52,110,140,0)'),
 			coreWarm: 'rgba(23,84,96,0.8)',
 			coreCool: 'rgba(39,92,106,0.7)',
-			washIn: 'rgba(88,189,183,0.16)',
-			washMid: 'rgba(40,92,120,0.09)',
+			washIn: 'rgba(88,189,183,0.2)',
+			washMid: 'rgba(40,92,120,0.12)',
 		};
 		const SUBTLE = 0.95;
 		// light surfaces swallow the same alphas that read on dark
@@ -213,7 +213,9 @@ import { projects, stackLabels } from '../../data/projects';
 			ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 			ctx.clearRect(0, 0, size.w, size.h);
 			const pal = isDark() ? dark : light;
-			const R = Math.min(size.w * 0.62, 780);
+			// disc scale: particle placement stays as approved; the nebula body
+			// (wash below) is what grows
+			const R = Math.min(size.w * 0.5, 560);
 			const cx = size.w / 2;
 			// center on the grid's vertical middle — the gutter between the card
 			// rows — measured live so heading height and row wrap never offset it
@@ -232,7 +234,7 @@ import { projects, stackLabels } from '../../data/projects';
 			}
 			// clamp the wash inside the canvas: an unclamped radial clips at the
 			// box edge and shows as a straight seam against the section above
-			const washR = Math.max(0, Math.min(R * 1.15, Math.min(cx, cy, size.w - cx, size.h - cy) - 8));
+			const washR = Math.max(0, Math.min(R * 1.5, Math.min(cx, cy, size.w - cx, size.h - cy) - 8));
 			const wash = ctx.createRadialGradient(cx, cy, 0, cx, cy, washR);
 			wash.addColorStop(0, pal.washIn);
 			wash.addColorStop(0.55, pal.washMid);
@@ -270,9 +272,11 @@ import { projects, stackLabels } from '../../data/projects';
 				const depth = (tz / R + 1) / 2;
 				const tw = 0.7 + 0.3 * Math.sin(now * 0.0012 + st[2]);
 				const warmP = st[0] < 0.7;
-				ctx.globalAlpha = (0.3 + 0.45 * depth) * SUBTLE * 0.55 * tw * alphaMul();
+				// stars stay small points; a large halo here reads as a soft blob
+				// instead of a star
+				ctx.globalAlpha = (0.3 + 0.45 * depth) * SUBTLE * 0.15 * tw * alphaMul();
 				const srad = st[3] * (0.7 + depth * 0.6);
-				ctx.drawImage(warmP ? pal.warm : pal.cool, sx - srad * 3, sy - srad * 3, srad * 6, srad * 6);
+				ctx.drawImage(warmP ? pal.warm : pal.cool, sx - srad * 2, sy - srad * 2, srad * 4, srad * 4);
 				ctx.globalAlpha = (0.35 + 0.55 * depth) * tw;
 				ctx.beginPath();
 				ctx.arc(sx, sy, st[3] * 0.7, 0, 6.2832);
