@@ -160,6 +160,7 @@ import { projects, stackLabels } from '../../data/projects';
 		const canvas = document.getElementById('galaxy') as HTMLCanvasElement | null;
 		if (!canvas) return;
 		const ctx = canvas.getContext('2d')!;
+		const grid = document.querySelector('#portfolio .pcgrid');
 		const N = 460;
 		const pts: [number, number, number][] = [];
 		for (let i = 0; i < N; i++) {
@@ -210,9 +211,21 @@ import { projects, stackLabels } from '../../data/projects';
 			const pal = isDark() ? dark : light;
 			const R = Math.min(size.w * 0.5, 560);
 			const cx = size.w / 2;
-			// center on the grid: heading + mt-14 + top padding sit above it, so
-			// the visual middle of the canvas is roughly the grid's middle
-			const cy = size.h * 0.5;
+			// center on the grid's vertical middle — the gutter between the card
+			// rows — measured live so heading height and row wrap never offset it
+			let cy = size.h * 0.5;
+			const parent = canvas.parentElement!;
+			const prect = parent.getBoundingClientRect();
+			if (grid) {
+				const grect = grid.getBoundingClientRect();
+				cy = grect.top + grect.height / 2 - prect.top + 96;
+			}
+			// parallax: the nebula trails the scroll, drifting ~150px across the
+			// full traverse so it reads as depth behind the cards
+			if (!reduce) {
+				const p = Math.min(1, Math.max(0, (window.innerHeight - prect.top) / (window.innerHeight + prect.height)));
+				cy += (0.5 - p) * 150;
+			}
 			// clamp the wash inside the canvas: an unclamped radial clips at the
 			// box edge and shows as a straight seam against the section above
 			const washR = Math.max(0, Math.min(R * 1.15, Math.min(cx, cy, size.w - cx, size.h - cy) - 8));
