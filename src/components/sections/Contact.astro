@@ -162,23 +162,6 @@ import { profile } from '../../data/profile';
 				});
 			}
 		}
-		// free drifters leaving velocity trails across the band
-		const drifters: { x: number; y: number; vx: number; vy: number; a: number; w: number; tint: number }[] = [];
-		for (let i = 0; i < 48; i++) {
-			const a = rand() * 6.2832;
-			const r = 0.15 + rand() * 0.9;
-			const va = rand() * 6.2832;
-			const sp = 0.0006 + rand() * 0.0012;
-			drifters.push({
-				x: Math.cos(a) * r,
-				y: Math.sin(a) * r * 0.6,
-				vx: Math.cos(va) * sp,
-				vy: Math.sin(va) * sp,
-				a: 0.25 + rand() * 0.6,
-				w: 0.5 + rand() * 0.8,
-				tint: (rand() * 4) | 0,
-			});
-		}
 		// a few dim sharp points for depth — the trails carry the eye, not stars
 		const stars: [number, number, number][] = [];
 		for (let i = 0; i < 26; i++) {
@@ -290,27 +273,12 @@ import { profile } from '../../data/profile';
 				ctx.globalAlpha = q.a * (0.14 + 0.36 * depth) * tw * alphaMul();
 				const hr = hl * 1.4;
 				ctx.drawImage(spr, sx - hr, sy - hr * 0.6, hr * 2, hr * 1.2);
-			}
-			for (const d of drifters) {
-				if (!reduce) {
-					d.x += d.vx;
-					d.y += d.vy;
-					if (Math.hypot(d.x, d.y / 0.6) > 1.15) {
-						d.x *= -0.9;
-						d.y *= -0.9;
-					}
-				}
-				const depth = (d.y + 1) / 2;
-				const sx = cx + d.x * R * 1.35;
-				const sy = cy + d.y * R * 0.42;
-				const spr = spritesPal[d.tint];
-				for (let k = 0; k < 3; k++) {
-					const bx = sx - d.vx * R * 1.35 * 60 * k;
-					const by = sy - d.vy * R * 0.42 * 60 * k;
-					const r = d.w * (0.6 + depth * 0.8) * (k === 0 ? 2.4 : 1.6);
-					ctx.globalAlpha = d.a * (0.16 + 0.3 * depth) * (1 - k * 0.3) * alphaMul();
-					ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
-				}
+				// crisp specks over the soft sprites: the cluster reads as
+				// matter with grain, not fog
+				ctx.fillStyle = `rgba(${p.tints[q.tint]},${(q.a * (0.28 + 0.4 * depth) * tw * alphaMul()).toFixed(3)})`;
+				ctx.beginPath();
+				ctx.arc(sx, sy, 0.5 + q.w * (0.4 + depth * 0.6), 0, 6.2832);
+				ctx.fill();
 			}
 			ctx.globalAlpha = 1;
 			for (const st of stars) {

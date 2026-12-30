@@ -149,6 +149,19 @@ import { projects, stackLabels } from '../../data/projects';
 		if (!canvas) return;
 		const ctx = canvas.getContext('2d')!;
 		const motes: { x: number; y: number; s: number; v: number; w: number; ph: number; a: number }[] = [];
+		// drifting particle trails crossing left to right behind the cards —
+		// the floaters that used to wander the contact nebula live here now
+		const drift: { x: number; y: number; v: number; a: number; w: number; ph: number }[] = [];
+		for (let i = 0; i < 26; i++) {
+			drift.push({
+				x: Math.random(),
+				y: Math.random(),
+				v: 0.015 + Math.random() * 0.04,
+				a: 0.1 + Math.random() * 0.22,
+				w: 0.5 + Math.random() * 0.9,
+				ph: Math.random() * 6.283,
+			});
+		}
 		let size = { w: 0, h: 0 };
 		let last = 0;
 
@@ -190,6 +203,24 @@ import { projects, stackLabels } from '../../data/projects';
 				ctx.arc(m.x, m.y, m.s, 0, 6.2832);
 				ctx.fillStyle = `rgba(${ink},${(m.a * tw * inkMul).toFixed(3)})`;
 				ctx.fill();
+			}
+			for (const d of drift) {
+				if (!reduce) {
+					d.x += d.v * dt;
+					d.y += Math.sin((t / 1000) * 0.3 + d.ph) * 0.004 * dt;
+					if (d.x > 1.05) {
+						d.x = -0.05;
+						d.y = Math.random();
+					}
+				}
+				const sx = d.x * size.w;
+				const sy = d.y * size.h;
+				for (let k = 0; k < 3; k++) {
+					ctx.beginPath();
+					ctx.arc(sx - k * 5, sy, d.w * (1 - k * 0.25), 0, 6.2832);
+					ctx.fillStyle = `rgba(${ink},${(d.a * (1 - k * 0.3) * inkMul).toFixed(3)})`;
+					ctx.fill();
+				}
 			}
 		}
 
