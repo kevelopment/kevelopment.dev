@@ -5,7 +5,8 @@ import { profile } from '../../data/profile';
 
 <section id="contact" class="relative overflow-hidden">
 	<div class="relative mx-auto max-w-4xl px-4 py-28 sm:px-6 sm:py-36">
-		<div class="reveal glass rounded-[2.5rem] px-6 py-16 text-center sm:px-14">
+		<canvas class="amb" id="galaxy" aria-hidden="true"></canvas>
+		<div class="reveal glass ccard relative z-[1] rounded-[2.5rem] px-6 py-16 text-center sm:px-14">
 			<h2 class="font-display text-[clamp(2.2rem,6vw,4.2rem)] font-bold leading-[1.05] tracking-tight text-balance">
 				You want to work with me? <span data-kinetic class="text-gradient-animated">Awesome!</span>
 			</h2>
@@ -58,3 +59,287 @@ import { profile } from '../../data/profile';
 		</div>
 	</div>
 </section>
+
+<style>
+	/* the galaxy nebula sits behind the card: full-bleed under the content
+	   layer, read through the card glass as soft light */
+	.amb {
+		position: absolute;
+		/* canvas is a replaced element: inset alone leaves it at its intrinsic
+		   600x300, so fit() sets the CSS box from the parent rect */
+		inset: -96px 0;
+		pointer-events: none;
+		z-index: 0;
+	}
+	/* more opaque than the site glass and only a whisper of blur, so the
+	   nebula glows through the card instead of being blurred into mush */
+	.ccard {
+		background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+		backdrop-filter: blur(3px) saturate(1.2);
+	}
+</style>
+
+<script>
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const DPR = Math.min(2, window.devicePixelRatio || 1);
+	const root = document.documentElement;
+	// theme flips repaint the ambients with the light palette; the attribute is
+	// written pre-paint by the bootstrap script, so observing it is enough
+	const isDark = () => root.dataset.theme !== 'light';
+
+	function fit(canvas: HTMLCanvasElement) {
+		const parent = canvas.parentElement;
+		if (!parent) return { w: 0, h: 0 };
+		const r = parent.getBoundingClientRect();
+		// the nebula band stretches past the container to the viewport edges
+		const w = Math.max(r.width, document.documentElement.clientWidth);
+		const h = r.height + 192;
+		canvas.style.width = w + 'px';
+		canvas.style.height = h + 'px';
+		canvas.style.left = (r.width - w) / 2 + 'px';
+		canvas.width = Math.round(w * DPR);
+		canvas.height = Math.round(h * DPR);
+		return { w, h };
+	}
+
+	/* ---- galaxy nebula: stretched filament band with trails ---- */
+	(function () {
+		const canvas = document.getElementById('galaxy') as HTMLCanvasElement | null;
+		if (!canvas) return;
+		const ctx = canvas.getContext('2d')!;
+		const card = document.querySelector('#contact .ccard');
+		const rand = Math.random;
+		const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
+
+		// filaments: random-walk polylines in unit space, drawn as oriented
+		// bead chains so the nebula reads as wispy erratic trails, not a dot
+		// sphere and not line geometry
+		const fils: { pts: [number, number][]; tint: number }[] = [];
+		for (let f = 0; f < 12; f++) {
+			let ang = rand() * 6.2832;
+			let r = 0.1 + rand() * 0.85;
+			const curl = (rand() - 0.5) * 2.2;
+			const steps = 30;
+			const path: [number, number][] = [];
+			for (let s = 0; s <= steps; s++) {
+				path.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+				ang += curl / steps + (rand() - 0.5) * 0.14;
+				r = Math.min(1.05, Math.max(0.08, r + (rand() - 0.42) * 0.06));
+			}
+			fils.push({ pts: path, tint: f % 4 });
+		}
+		type P = {
+			x: number; y: number; tx: number; ty: number;
+			a: number; w: number; tint: number; ph: number; len: number;
+		};
+		const pts: P[] = [];
+		for (const fil of fils) {
+			const n = 36 + ((rand() * 20) | 0);
+			const steps = fil.pts.length - 1;
+			for (let i = 0; i < n; i++) {
+				const u = (i / (n - 1)) * steps;
+				const si = Math.min(steps - 1, u | 0);
+				const fr = u - si;
+				const x = fil.pts[si][0] + (fil.pts[si + 1][0] - fil.pts[si][0]) * fr;
+				const y = fil.pts[si][1] + (fil.pts[si + 1][1] - fil.pts[si][1]) * fr;
+				let tx = fil.pts[si + 1][0] - fil.pts[si][0];
+				let ty = fil.pts[si + 1][1] - fil.pts[si][1];
+				const tl = Math.hypot(tx, ty) || 1;
+				tx /= tl;
+				ty /= tl;
+				const taper = 0.35 + 0.65 * Math.sin(Math.PI * (i / (n - 1)));
+				const j = gauss() * 0.05 * taper;
+				pts.push({
+					x: x - ty * j,
+					y: y + tx * j,
+					tx,
+					ty,
+					a: 0.3 + rand() * 0.7,
+					w: 0.5 + rand() * 1.1,
+					tint: fil.tint,
+					ph: rand() * 6.2832,
+					len: 6 + rand() * 14,
+				});
+			}
+		}
+		// free drifters leaving velocity trails across the band
+		const drifters: { x: number; y: number; vx: number; vy: number; a: number; w: number; tint: number }[] = [];
+		for (let i = 0; i < 48; i++) {
+			const a = rand() * 6.2832;
+			const r = 0.15 + rand() * 0.9;
+			const va = rand() * 6.2832;
+			const sp = 0.0006 + rand() * 0.0012;
+			drifters.push({
+				x: Math.cos(a) * r,
+				y: Math.sin(a) * r * 0.6,
+				vx: Math.cos(va) * sp,
+				vy: Math.sin(va) * sp,
+				a: 0.25 + rand() * 0.6,
+				w: 0.5 + rand() * 0.8,
+				tint: (rand() * 4) | 0,
+			});
+		}
+		// a few dim sharp points for depth — the trails carry the eye, not stars
+		const stars: [number, number, number][] = [];
+		for (let i = 0; i < 26; i++) {
+			stars.push([0.2 + rand() * 0.85, rand() * 6.2832, 0.12 + rand() * 0.16]);
+		}
+		const pal = {
+			dark: {
+				tints: ['127,212,206', '120,190,220', '156,197,161', '96,160,190'],
+				bandIn: 'rgba(88,189,183,0.1)',
+				bandMid: 'rgba(40,92,120,0.07)',
+				star: '214,255,250',
+			},
+			light: {
+				tints: ['39,92,106', '52,110,140', '70,120,110', '23,84,96'],
+				bandIn: 'rgba(88,189,183,0.16)',
+				bandMid: 'rgba(40,92,120,0.1)',
+				star: '23,84,96',
+			},
+		};
+		function softSprite(rgb: string) {
+			const c = document.createElement('canvas');
+			c.width = c.height = 64;
+			const g = c.getContext('2d')!;
+			const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+			rg.addColorStop(0, `rgba(${rgb},0.5)`);
+			rg.addColorStop(0.35, `rgba(${rgb},0.22)`);
+			rg.addColorStop(1, `rgba(${rgb},0)`);
+			g.fillStyle = rg;
+			g.fillRect(0, 0, 64, 64);
+			return c;
+		}
+		const sprites = {
+			dark: pal.dark.tints.map(softSprite),
+			light: pal.light.tints.map(softSprite),
+		};
+		// light surfaces swallow the same alphas that read on dark
+		const alphaMul = () => (isDark() ? 1 : 1.4);
+		let size = { w: 0, h: 0 };
+		let spin = 0;
+		let now = 0;
+
+		function draw() {
+			ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+			ctx.clearRect(0, 0, size.w, size.h);
+			const dark = isDark();
+			const p = dark ? pal.dark : pal.light;
+			const R = size.w * 0.5;
+			const cx = size.w / 2;
+			// center on the card's vertical middle, measured live so wrap and
+			// section padding never offset the band
+			let cy = size.h * 0.5;
+			const parent = canvas.parentElement!;
+			const prect = parent.getBoundingClientRect();
+			if (card) {
+				const crect = card.getBoundingClientRect();
+				cy = crect.top + crect.height / 2 - prect.top + 96;
+			}
+			// parallax: the nebula trails the scroll, drifting ~150px across the
+			// full traverse so it reads as depth behind the card
+			if (!reduce) {
+				const pv = Math.min(1, Math.max(0, (window.innerHeight - prect.top) / (window.innerHeight + prect.height)));
+				cy += (0.5 - pv) * 150;
+			}
+			ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+			// elliptical volume: a radial in vertically-scaled space, so it
+			// stretches across the viewport with no bright center and still
+			// fades before every canvas edge (no seams)
+			const rad = Math.max(0, Math.min(R * 1.6, Math.min(cx, cy, size.w - cx, size.h - cy) / 0.42) - 8);
+			ctx.save();
+			ctx.translate(cx, cy);
+			ctx.scale(1, 0.42);
+			const band = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+			band.addColorStop(0, p.bandIn);
+			band.addColorStop(0.6, p.bandMid);
+			band.addColorStop(1, 'rgba(40,92,120,0)');
+			ctx.fillStyle = band;
+			ctx.fillRect(-rad, -rad, rad * 2, rad * 2);
+			ctx.restore();
+			ctx.lineCap = 'round';
+			const ca = Math.cos(spin);
+			const sa = Math.sin(spin);
+			const spritesPal = dark ? sprites.dark : sprites.light;
+			// trails as bead chains of soft particles: a continuous stroke read as
+			// geometry, beads read as clustered matter with a trail
+			for (const q of pts) {
+				const x = q.x * ca - q.y * sa;
+				const y = q.x * sa + q.y * ca;
+				const tx = q.tx * ca - q.ty * sa;
+				const ty = q.tx * sa + q.ty * ca;
+				const depth = (y + 1) / 2;
+				const sx = cx + x * R * 1.35;
+				const sy = cy + y * R * 0.42;
+				const tw = 0.75 + 0.25 * Math.sin(now * 0.0009 + q.ph);
+				const hl = q.len * (0.5 + depth * 0.7);
+				const spr = spritesPal[q.tint];
+				const beads: [number, number][] = [
+					[-1, 0.45],
+					[0, 1],
+					[1, 0.45],
+				];
+				for (const [k, wgt] of beads) {
+					const bx = sx + tx * hl * k;
+					const by = sy + ty * hl * 0.42 * k;
+					const r = q.w * (0.6 + depth * 0.8) * (k === 0 ? 2.6 : 1.8);
+					ctx.globalAlpha = q.a * (0.22 + 0.5 * depth) * tw * wgt * alphaMul();
+					ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
+				}
+				// faint halo ties the beads into one cluster
+				ctx.globalAlpha = q.a * (0.14 + 0.36 * depth) * tw * alphaMul();
+				const hr = hl * 1.4;
+				ctx.drawImage(spr, sx - hr, sy - hr * 0.6, hr * 2, hr * 1.2);
+			}
+			for (const d of drifters) {
+				if (!reduce) {
+					d.x += d.vx;
+					d.y += d.vy;
+					if (Math.hypot(d.x, d.y / 0.6) > 1.15) {
+						d.x *= -0.9;
+						d.y *= -0.9;
+					}
+				}
+				const depth = (d.y + 1) / 2;
+				const sx = cx + d.x * R * 1.35;
+				const sy = cy + d.y * R * 0.42;
+				const spr = spritesPal[d.tint];
+				for (let k = 0; k < 3; k++) {
+					const bx = sx - d.vx * R * 1.35 * 60 * k;
+					const by = sy - d.vy * R * 0.42 * 60 * k;
+					const r = d.w * (0.6 + depth * 0.8) * (k === 0 ? 2.4 : 1.6);
+					ctx.globalAlpha = d.a * (0.16 + 0.3 * depth) * (1 - k * 0.3) * alphaMul();
+					ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
+				}
+			}
+			ctx.globalAlpha = 1;
+			for (const st of stars) {
+				const a = st[1] + spin;
+				ctx.fillStyle = `rgba(${p.star},${(st[2] * alphaMul()).toFixed(3)})`;
+				ctx.beginPath();
+				ctx.arc(cx + Math.cos(a) * st[0] * R * 1.35, cy + Math.sin(a) * st[0] * 0.6 * R * 0.42, 0.7 + st[2], 0, 6.2832);
+				ctx.fill();
+			}
+			ctx.globalCompositeOperation = 'source-over';
+		}
+
+		function loop() {
+			spin += 0.00035;
+			now += 16;
+			draw();
+			requestAnimationFrame(loop);
+		}
+
+		function resize() {
+			size = fit(canvas);
+			if (reduce) draw();
+		}
+		window.addEventListener('resize', resize);
+		new MutationObserver(() => {
+			if (reduce) draw();
+		}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+		resize();
+		if (reduce) draw();
+		else loop();
+	})();
+</script>
