@@ -20,6 +20,7 @@ export const stackTools: StackTool[] = [
 	{ name: 'Gemini', icon: 'Googlegemini', layer: 'logic' },
 	{ name: 'Claude', icon: 'Claude', layer: 'logic' },
 	{ name: 'LangChain', icon: 'Langchain', layer: 'logic' },
+	{ name: 'Go', icon: 'Go', layer: 'logic' },
 	{ name: 'React', icon: 'React', layer: 'interface' },
 	{ name: 'Next.js', icon: 'Nextdotjs', layer: 'interface' },
 	{ name: 'Astro', icon: 'Astro', layer: 'interface' },
@@ -38,7 +39,7 @@ export interface ProductRecipe {
 /** Illustrative combinations: the stack bends to the product. */
 export const productRecipes: ProductRecipe[] = [
 	{ label: 'This site', tools: ['Astro', 'React', 'Tailwind'] },
-	{ label: 'Web app', tools: ['Astro', 'React', 'Postgres'] },
+	{ label: 'Web app', tools: ['Astro', 'React', 'Postgres', 'Go'] },
 	{ label: 'Mobile app', tools: ['Flutter', 'Swift', 'Supabase'] },
 	{ label: 'AI product', tools: ['OpenAI', 'Gemini', 'Claude', 'LangChain', 'Python', 'Supabase'] },
 	{ label: 'MVP', tools: ['Next.js', 'Vercel'] },

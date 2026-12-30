@@ -111,14 +111,6 @@ const allTools = stackTools.map((tool) => tool.name).join(', ');
 		</div>
 	</div>
 
-	<p
-		class="reveal mt-8 text-center font-mono text-xs uppercase tracking-[0.22em] text-muted"
-		aria-live="polite"
-		data-recipe-line
-	>
-		{defaultRecipe.label} · {defaultRecipe.tools.join(' + ')}
-	</p>
-
 	<p class="sr-only">
 		Preferred stack, innermost orbital layer to outermost: {rings.map((ring) => ring.label).join(', ')}.
 		Tools: {allTools}.
@@ -128,9 +120,8 @@ const allTools = stackTools.map((tool) => tool.name).join(', ');
 <script>
 	const galaxy = document.querySelector('[data-galaxy]');
 	const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-recipe]'));
-	const readout = document.querySelector('[data-recipe-line]');
 
-	if (galaxy && chips.length > 0 && readout) {
+	if (galaxy && chips.length > 0) {
 		const slots = Array.from(galaxy.querySelectorAll<HTMLElement>('.slot'));
 
 		const apply = (chip: HTMLButtonElement) => {
@@ -143,7 +134,6 @@ const allTools = stackTools.map((tool) => tool.name).join(', ');
 				slot.classList.toggle('lit', lit);
 				slot.classList.toggle('dim', !lit);
 			}
-			readout.textContent = `${chip.textContent?.trim() ?? ''} · ${tools.join(' + ')}`;
 		};
 
 		for (const chip of chips) {
