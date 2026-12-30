@@ -148,7 +148,7 @@ import { projects, stackLabels } from '../../data/projects';
 		return { w, h };
 	}
 
-	/* ---- galaxy nebula: soft cloud clusters along a loose arc ---- */
+	/* ---- galaxy nebula: stretched filament band with trails ---- */
 	(function () {
 		const canvas = document.getElementById('galaxy') as HTMLCanvasElement | null;
 		if (!canvas) return;
@@ -157,63 +157,92 @@ import { projects, stackLabels } from '../../data/projects';
 		const rand = Math.random;
 		const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
 
-		// discrete soft clouds strung along a shallow arc with a slight diagonal
-		// lean; no single focal point, density varies gently instead
-		const NC = 6;
-		const clouds: { ux: number; uy: number; s: number; ph: number; sp: number; tint: number }[] = [];
-		for (let i = 0; i < NC; i++) {
-			const t = i / (NC - 1);
-			const ux = (t - 0.5) * 2 + (rand() - 0.5) * 0.16;
-			const uy = -0.3 * (1 - ux * ux) + ux * 0.16 + (rand() - 0.5) * 0.1;
-			clouds.push({
-				ux,
-				uy,
-				s: 0.1 + rand() * 0.06,
-				ph: rand() * 6.2832,
-				sp: 0.6 + rand() * 0.8,
-				tint: i % 3,
-			});
+		// filaments: random-walk polylines in unit space, drawn as oriented
+		// streaks so the nebula reads as wispy erratic trails, not a dot sphere
+		const fils: { pts: [number, number][]; tint: number }[] = [];
+		for (let f = 0; f < 12; f++) {
+			let ang = rand() * 6.2832;
+			let r = 0.1 + rand() * 0.85;
+			const curl = (rand() - 0.5) * 2.2;
+			const steps = 30;
+			const path: [number, number][] = [];
+			for (let s = 0; s <= steps; s++) {
+				path.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+				ang += curl / steps + (rand() - 0.5) * 0.14;
+				r = Math.min(1.05, Math.max(0.08, r + (rand() - 0.42) * 0.06));
+			}
+			fils.push({ pts: path, tint: f % 4 });
 		}
-		type P = { x: number; y: number; a: number; r: number; tint: number; cl: number };
+		type P = {
+			x: number; y: number; tx: number; ty: number;
+			a: number; w: number; tint: number; ph: number; len: number;
+		};
 		const pts: P[] = [];
-		for (let ci = 0; ci < NC; ci++) {
-			const cl = clouds[ci];
-			const n = 80 + ((rand() * 30) | 0);
+		for (const fil of fils) {
+			const n = 36 + ((rand() * 20) | 0);
+			const steps = fil.pts.length - 1;
 			for (let i = 0; i < n; i++) {
-				// gentle clumping: three sub-centers per cloud keep density from
-				// reading as one smooth gaussian blob
-				const sc = i % 3;
-				const ox = sc === 0 ? 0 : sc === 1 ? cl.s * 0.5 : -cl.s * 0.45;
-				const oy = sc === 0 ? 0 : sc === 2 ? cl.s * 0.3 : -cl.s * 0.3;
-				const sp = sc === 0 ? 1 : 0.55;
+				const u = (i / (n - 1)) * steps;
+				const si = Math.min(steps - 1, u | 0);
+				const fr = u - si;
+				const x = fil.pts[si][0] + (fil.pts[si + 1][0] - fil.pts[si][0]) * fr;
+				const y = fil.pts[si][1] + (fil.pts[si + 1][1] - fil.pts[si][1]) * fr;
+				let tx = fil.pts[si + 1][0] - fil.pts[si][0];
+				let ty = fil.pts[si + 1][1] - fil.pts[si][1];
+				const tl = Math.hypot(tx, ty) || 1;
+				tx /= tl;
+				ty /= tl;
+				const taper = 0.35 + 0.65 * Math.sin(Math.PI * (i / (n - 1)));
+				const j = gauss() * 0.05 * taper;
 				pts.push({
-					x: cl.ux + ox + gauss() * cl.s * sp,
-					y: cl.uy + oy + gauss() * cl.s * sp * 0.7,
-					a: 0.5 + rand() * 0.5,
-					r: 5 + rand() * 9,
-					tint: (cl.tint + (rand() < 0.25 ? 1 : 0)) % 3,
-					cl: ci,
+					x: x - ty * j,
+					y: y + tx * j,
+					tx,
+					ty,
+					a: 0.3 + rand() * 0.7,
+					w: 0.5 + rand() * 1.1,
+					tint: fil.tint,
+					ph: rand() * 6.2832,
+					len: 6 + rand() * 14,
 				});
 			}
 		}
-		// sparse wisps between the clouds keep the arc connected
-		for (let i = 0; i < 70; i++) {
-			const ux = (rand() - 0.5) * 2;
-			const uy = -0.3 * (1 - ux * ux) + ux * 0.16;
-			pts.push({
-				x: ux + gauss() * 0.08,
-				y: uy + gauss() * 0.06,
-				a: 0.2 + rand() * 0.3,
-				r: 3 + rand() * 5,
-				tint: (rand() * 3) | 0,
-				cl: (rand() * NC) | 0,
+		// free drifters leaving velocity trails across the band
+		const drifters: { x: number; y: number; vx: number; vy: number; a: number; w: number; tint: number }[] = [];
+		for (let i = 0; i < 48; i++) {
+			const a = rand() * 6.2832;
+			const r = 0.15 + rand() * 0.9;
+			const va = rand() * 6.2832;
+			const sp = 0.0006 + rand() * 0.0012;
+			drifters.push({
+				x: Math.cos(a) * r,
+				y: Math.sin(a) * r * 0.6,
+				vx: Math.cos(va) * sp,
+				vy: Math.sin(va) * sp,
+				a: 0.25 + rand() * 0.6,
+				w: 0.5 + rand() * 0.8,
+				tint: (rand() * 4) | 0,
 			});
 		}
-		// a few dim sharp points for depth; the clouds carry the eye
+		// a few dim sharp points for depth — the trails carry the eye, not stars
 		const stars: [number, number, number][] = [];
 		for (let i = 0; i < 26; i++) {
 			stars.push([0.2 + rand() * 0.85, rand() * 6.2832, 0.12 + rand() * 0.16]);
 		}
+		const pal = {
+			dark: {
+				tints: ['127,212,206', '120,190,220', '156,197,161', '96,160,190'],
+				bandIn: 'rgba(88,189,183,0.1)',
+				bandMid: 'rgba(40,92,120,0.07)',
+				star: '214,255,250',
+			},
+			light: {
+				tints: ['39,92,106', '52,110,140', '70,120,110', '23,84,96'],
+				bandIn: 'rgba(88,189,183,0.16)',
+				bandMid: 'rgba(40,92,120,0.1)',
+				star: '23,84,96',
+			},
+		};
 		function softSprite(rgb: string) {
 			const c = document.createElement('canvas');
 			c.width = c.height = 64;
@@ -227,21 +256,20 @@ import { projects, stackLabels } from '../../data/projects';
 			return c;
 		}
 		const sprites = {
-			dark: ['127,212,206', '120,190,220', '156,197,161'].map(softSprite),
-			light: ['39,92,106', '52,110,140', '70,120,110'].map(softSprite),
-			darkStar: 'rgba(214,255,250,',
-			lightStar: 'rgba(23,84,96,',
+			dark: pal.dark.tints.map(softSprite),
+			light: pal.light.tints.map(softSprite),
 		};
 		// light surfaces swallow the same alphas that read on dark
 		const alphaMul = () => (isDark() ? 1 : 1.4);
 		let size = { w: 0, h: 0 };
+		let spin = 0;
 		let now = 0;
 
 		function draw() {
 			ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 			ctx.clearRect(0, 0, size.w, size.h);
 			const dark = isDark();
-			const spritesPal = dark ? sprites.dark : sprites.light;
+			const p = dark ? pal.dark : pal.light;
 			const R = size.w * 0.5;
 			const cx = size.w / 2;
 			// center on the grid's vertical middle — the gutter between the card
@@ -260,36 +288,88 @@ import { projects, stackLabels } from '../../data/projects';
 				cy += (0.5 - pv) * 150;
 			}
 			ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+			// elliptical volume: a radial in vertically-scaled space, so it
+			// stretches across the viewport with no bright center and still
+			// fades before every canvas edge (no seams)
+			const rad = Math.max(0, Math.min(R * 1.6, Math.min(cx, cy, size.w - cx, size.h - cy) / 0.42) - 8);
+			ctx.save();
+			ctx.translate(cx, cy);
+			ctx.scale(1, 0.42);
+			const band = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+			band.addColorStop(0, p.bandIn);
+			band.addColorStop(0.6, p.bandMid);
+			band.addColorStop(1, 'rgba(40,92,120,0)');
+			ctx.fillStyle = band;
+			ctx.fillRect(-rad, -rad, rad * 2, rad * 2);
+			ctx.restore();
+			ctx.lineCap = 'round';
+			const ca = Math.cos(spin);
+			const sa = Math.sin(spin);
+			const spritesPal = dark ? sprites.dark : sprites.light;
+			// trails as bead chains of soft particles: a continuous stroke read as
+			// geometry, beads read as clustered matter with a trail
 			for (const q of pts) {
-				const cl = clouds[q.cl];
-				const breathe = 0.85 + 0.15 * Math.sin(now * 0.0006 * cl.sp + cl.ph);
-				// clouds drift gently on their own phase; calmest of the variants
-				const dx = Math.sin(now * 0.00035 * cl.sp + cl.ph) * 0.015;
-				const dy = Math.cos(now * 0.0003 * cl.sp + cl.ph) * 0.01;
-				const sx = cx + (q.x + dx) * R * 1.25;
-				const sy = cy + (q.y + dy) * R * 0.45;
-				const r = q.r * (0.8 + 0.4 * breathe);
-				ctx.globalAlpha = q.a * breathe * (dark ? 0.38 : 0.65) * alphaMul();
-				ctx.drawImage(spritesPal[q.tint], sx - r * 2, sy - r * 2, r * 4, r * 4);
+				const x = q.x * ca - q.y * sa;
+				const y = q.x * sa + q.y * ca;
+				const tx = q.tx * ca - q.ty * sa;
+				const ty = q.tx * sa + q.ty * ca;
+				const depth = (y + 1) / 2;
+				const sx = cx + x * R * 1.35;
+				const sy = cy + y * R * 0.42;
+				const tw = 0.75 + 0.25 * Math.sin(now * 0.0009 + q.ph);
+				const hl = q.len * (0.5 + depth * 0.7);
+				const spr = spritesPal[q.tint];
+				const beads: [number, number][] = [
+					[-1, 0.45],
+					[0, 1],
+					[1, 0.45],
+				];
+				for (const [k, wgt] of beads) {
+					const bx = sx + tx * hl * k;
+					const by = sy + ty * hl * 0.42 * k;
+					const r = q.w * (0.6 + depth * 0.8) * (k === 0 ? 2.6 : 1.8);
+					ctx.globalAlpha = q.a * (0.22 + 0.5 * depth) * tw * wgt * alphaMul();
+					ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
+				}
+				// faint halo ties the beads into one cluster
+				ctx.globalAlpha = q.a * (0.14 + 0.36 * depth) * tw * alphaMul();
+				const hr = hl * 1.4;
+				ctx.drawImage(spr, sx - hr, sy - hr * 0.6, hr * 2, hr * 1.2);
+			}
+			for (const d of drifters) {
+				if (!reduce) {
+					d.x += d.vx;
+					d.y += d.vy;
+					if (Math.hypot(d.x, d.y / 0.6) > 1.15) {
+						d.x *= -0.9;
+						d.y *= -0.9;
+					}
+				}
+				const depth = (d.y + 1) / 2;
+				const sx = cx + d.x * R * 1.35;
+				const sy = cy + d.y * R * 0.42;
+				const spr = spritesPal[d.tint];
+				for (let k = 0; k < 3; k++) {
+					const bx = sx - d.vx * R * 1.35 * 60 * k;
+					const by = sy - d.vy * R * 0.42 * 60 * k;
+					const r = d.w * (0.6 + depth * 0.8) * (k === 0 ? 2.4 : 1.6);
+					ctx.globalAlpha = d.a * (0.16 + 0.3 * depth) * (1 - k * 0.3) * alphaMul();
+					ctx.drawImage(spr, bx - r * 2, by - r * 2, r * 4, r * 4);
+				}
 			}
 			ctx.globalAlpha = 1;
-			const star = dark ? sprites.darkStar : sprites.lightStar;
 			for (const st of stars) {
-				ctx.fillStyle = star + (st[2] * alphaMul()).toFixed(3) + ')';
+				const a = st[1] + spin;
+				ctx.fillStyle = `rgba(${p.star},${(st[2] * alphaMul()).toFixed(3)})`;
 				ctx.beginPath();
-				ctx.arc(
-					cx + Math.cos(st[1]) * st[0] * R * 1.25,
-					cy + Math.sin(st[1]) * st[0] * 0.6 * R * 0.45,
-					0.7 + st[2],
-					0,
-					6.2832
-				);
+				ctx.arc(cx + Math.cos(a) * st[0] * R * 1.35, cy + Math.sin(a) * st[0] * 0.6 * R * 0.42, 0.7 + st[2], 0, 6.2832);
 				ctx.fill();
 			}
 			ctx.globalCompositeOperation = 'source-over';
 		}
 
 		function loop() {
+			spin += 0.00035;
 			now += 16;
 			draw();
 			requestAnimationFrame(loop);
