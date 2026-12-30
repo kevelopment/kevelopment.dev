@@ -156,7 +156,7 @@ import { profile } from '../../data/profile';
 				len: 240 + Math.random() * 240,
 				life: 0,
 			});
-			nextAt = now + 2600 + Math.random() * 4200;
+			nextAt = now + 3800 + Math.random() * 5200;
 		}
 
 		function draw() {
@@ -178,7 +178,7 @@ import { profile } from '../../data/profile';
 				for (let i = steps; i >= 1; i--) {
 					const t0 = (i - 1) / steps;
 					const t1 = i / steps;
-					ctx.strokeStyle = `rgba(${tail},${((1 - t0) * (1 - t0) * 0.5).toFixed(3)})`;
+					ctx.strokeStyle = `rgba(${tail},${((1 - t0) * (1 - t0) * 0.3).toFixed(3)})`;
 					ctx.lineWidth = (1 - t0) * (1 - t0) * 2.6 + 0.4;
 					ctx.beginPath();
 					ctx.moveTo(m.x - dx * m.len * t0, m.y - dy * m.len * t0);
@@ -186,16 +186,16 @@ import { profile } from '../../data/profile';
 					ctx.stroke();
 				}
 				const glow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 14);
-				glow.addColorStop(0, `rgba(${head},0.9)`);
-				glow.addColorStop(0.35, `rgba(${tail},0.35)`);
+				glow.addColorStop(0, `rgba(${head},0.6)`);
+				glow.addColorStop(0.35, `rgba(${tail},0.22)`);
 				glow.addColorStop(1, `rgba(${tail},0)`);
 				ctx.fillStyle = glow;
 				ctx.beginPath();
 				ctx.arc(m.x, m.y, 14, 0, 6.2832);
 				ctx.fill();
-				ctx.fillStyle = `rgba(${head},0.95)`;
+				ctx.fillStyle = `rgba(${head},0.7)`;
 				ctx.beginPath();
-				ctx.arc(m.x, m.y, 1.8, 0, 6.2832);
+				ctx.arc(m.x, m.y, 1.5, 0, 6.2832);
 				ctx.fill();
 			}
 			ctx.globalCompositeOperation = 'source-over';

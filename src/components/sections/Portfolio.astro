@@ -148,33 +148,7 @@ import { projects, stackLabels } from '../../data/projects';
 		const canvas = document.getElementById('dust') as HTMLCanvasElement | null;
 		if (!canvas) return;
 		const ctx = canvas.getContext('2d')!;
-		function softSprite(rgb: string) {
-			const c = document.createElement('canvas');
-			c.width = c.height = 64;
-			const g = c.getContext('2d')!;
-			const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-			rg.addColorStop(0, `rgba(${rgb},0.5)`);
-			rg.addColorStop(0.35, `rgba(${rgb},0.22)`);
-			rg.addColorStop(1, `rgba(${rgb},0)`);
-			g.fillStyle = rg;
-			g.fillRect(0, 0, 64, 64);
-			return c;
-		}
-		const soft = { dark: softSprite('127,212,206'), light: softSprite('23,84,96') };
 		const motes: { x: number; y: number; s: number; v: number; w: number; ph: number; a: number }[] = [];
-		// drifting particle trails crossing left to right behind the cards —
-		// the floaters that used to wander the contact nebula live here now
-		const drift: { x: number; y: number; v: number; a: number; w: number; ph: number }[] = [];
-		for (let i = 0; i < 34; i++) {
-			drift.push({
-				x: Math.random(),
-				y: Math.random(),
-				v: 0.015 + Math.random() * 0.04,
-				a: 0.14 + Math.random() * 0.3,
-				w: 0.5 + Math.random() * 0.9,
-				ph: Math.random() * 6.283,
-			});
-		}
 		let size = { w: 0, h: 0 };
 		let last = 0;
 
@@ -216,28 +190,6 @@ import { projects, stackLabels } from '../../data/projects';
 				ctx.arc(m.x, m.y, m.s, 0, 6.2832);
 				ctx.fillStyle = `rgba(${ink},${(m.a * tw * inkMul).toFixed(3)})`;
 				ctx.fill();
-			}
-			for (const d of drift) {
-				if (!reduce) {
-					d.x += d.v * dt;
-					d.y += Math.sin((t / 1000) * 0.3 + d.ph) * 0.012 * dt;
-					if (d.x > 1.05) {
-						d.x = -0.05;
-						d.y = Math.random();
-					}
-				}
-				const sx = d.x * size.w;
-				const sy = d.y * size.h;
-				// soft glow beads, not crisp dots: the trail merges into a
-				// faint streak instead of reading as a row of hard dots
-				const spr = isDark() ? soft.dark : soft.light;
-				const r0 = d.w * 2.6;
-				for (let k = 0; k < 3; k++) {
-					const r = r0 * (1 - k * 0.28);
-					ctx.globalAlpha = d.a * (0.5 - k * 0.16) * inkMul;
-					ctx.drawImage(spr, sx - k * 4 - r * 2, sy - r * 2, r * 4, r * 4);
-				}
-				ctx.globalAlpha = 1;
 			}
 		}
 
