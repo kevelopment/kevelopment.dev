@@ -97,11 +97,11 @@ import { projects, stackLabels } from '../../data/projects';
 	   an angle) across the grid, scroll-linked and reversible; hidden parked
 	   off-screen at both ends of the traverse */
 	.eclipse-stage {
-		/* pre-JS / no-JS park: fully off-screen left, bottom of the band */
-		--sunx: -20%;
-		--suny: 62%;
-		--sx: -20%;
-		--sy: 62%;
+		/* pre-JS / no-JS park: fully off-screen left of any viewport */
+		--sunx: -320px;
+		--suny: 40%;
+		--sx: -320px;
+		--sy: 40%;
 		/* light-theme bloom: translucent accent tint, normal blending */
 		--sun-core: color-mix(in srgb, var(--accent-strong) 30%, transparent);
 		--sun-halo: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -189,31 +189,26 @@ import { projects, stackLabels } from '../../data/projects';
 				ticking = false;
 				const re = stage.getBoundingClientRect();
 				const vh = window.innerHeight;
-				// p spans the whole traverse: 0 when the section top enters the
-				// viewport bottom, 1 when its bottom leaves the top
-				const p = Math.min(1, Math.max(0, (vh - re.top) / (vh + re.height)));
-				// upper arc of an ellipse tilted ~-10deg: low-left-mid → top-center
-				// → high-right-mid; ends park fully off-screen
-				const th = ((190 + p * 160) * Math.PI) / 180;
-				const ct = Math.cos(th);
-				const st = Math.sin(th);
-				const ux = 70 * ct;
-				const uy = 38 * st;
-				const x = 50 + ux * 0.985 + uy * 0.174;
-				// stage-relative band, kept low and flat: enters bottom-left inside the
-				// section, peaks top-center, leaves mid-right; stage-relative so the
-				// light never floats over the previous section before entry
+				const vw = window.innerWidth;
+				// traverse spans ~1.2 viewport-heights of scroll: quick enough to read
+				// as a sweep, slow enough to track the section
+				const p = Math.min(1, Math.max(0, (vh - re.top) / (vh * 1.2)));
+				// x crosses the actual viewport width (screen space), so the light leaves
+				// off the right edge; y stays a stage-relative low band, so the entry
+				// happens inside the section instead of floating over the one above
+				const sunSX = ((-25 + 150 * p) / 100) * vw;
 				const yPct = 62 - 32 * Math.sin(Math.PI * p) - 17 * p;
 				const yPx = (yPct / 100) * re.height;
-				stage.style.setProperty('--sunx', x + '%');
+				const sunSY = re.top + yPx;
+				const xPx = sunSX - re.left;
+				stage.style.setProperty('--sunx', xPx + 'px');
 				stage.style.setProperty('--suny', yPx + 'px');
-				stage.style.setProperty('--sx', x + '%');
+				stage.style.setProperty('--sx', xPx + 'px');
 				stage.style.setProperty('--sy', yPx + 'px');
-				const sunX = (x / 100) * re.width;
 				cards.forEach((card) => {
 					const rc = card.getBoundingClientRect();
-					const dx = sunX - (rc.left + rc.width / 2 - re.left);
-					const dy = yPx - (rc.top + rc.height / 2 - re.top);
+					const dx = sunSX - (rc.left + rc.width / 2);
+					const dy = sunSY - (rc.top + rc.height / 2);
 					card.classList.toggle('lit', Math.hypot(dx, dy) < rc.width * 0.85);
 				});
 			};
