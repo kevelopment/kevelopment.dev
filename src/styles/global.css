@@ -478,13 +478,8 @@
    Lives here, not in the component: scoped styles would attach the component
    hash to the [data-theme] ancestor and never match. */
 [data-theme='light'] .ring-path {
-	border-color: color-mix(in srgb, var(--foreground) 45%, transparent);
-}
-[data-theme='light'] .chip {
-	background-color: color-mix(in srgb, var(--surface) 92%, transparent);
 	border-color: color-mix(in srgb, var(--foreground) 30%, transparent);
 }
-/* dimmed chips at 0.45 turn into ghosts on a pale background */
-[data-theme='light'] .slot.dim .chip {
-	opacity: 0.7;
+[data-theme='light'] .chip {
+	border-color: color-mix(in srgb, var(--foreground) 30%, transparent);
 }
