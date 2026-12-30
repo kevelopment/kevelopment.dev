@@ -3,9 +3,10 @@
  * Continuous page background plane — fixed, full-viewport, behind everything:
  *
  * - starfield (3 depth layers) with twinkle + soft glow halos
- * - local cursor gravity: stars within the radius settle into slow, erratical
- *   ellipses around the pointer and drift wherever they're left when it moves
- *   on; disabled past the hero, where the field migrates to the gutters
+ * - local cursor gravity: stars inside the radius feel a pull that decays with
+ *   distance, settling into a loose swirling halo around the pointer and
+ *   drifting wherever they're left when it moves on; disabled past the hero,
+ *   where the field migrates to the gutters
  * - scroll depth transitions the plane: top stars fade away, ~45% of them
  *   drift to the left/right gutters beside the content column at their own
  *   pace and float organically; narrow viewports (no gutters) fade them out
@@ -46,11 +47,6 @@
 		vx: number;
 		vy: number;
 		dir: number;
-		captured: boolean;
-		orbR: number;
-		orbA: number;
-		orbO: number;
-		ecc: number;
 		wellT: number;
 	}
 
@@ -172,11 +168,6 @@
 					vx: 0,
 					vy: 0,
 					dir: Math.random() < 0.5 ? -1 : 1,
-					captured: false,
-					orbR: 0,
-					orbA: 0,
-					orbO: 0,
-					ecc: 0,
 					wellT: 0,
 				};
 			});
@@ -262,74 +253,32 @@
 					const dx = mouse.x - s.x;
 					const dy = mouse.y - s.y;
 					const d = Math.hypot(dx, dy);
-					// hysteresis: wide ellipses can arc past the well edge;
-					// releasing at a larger radius keeps orbits (and the
-					// release spread) from flickering at the boundary
-					const inWell =
-						wellOn &&
-						mouse.active &&
-						d < (s.captured ? GRAVITY_RADIUS + 30 : GRAVITY_RADIUS) &&
-						d > 0.01;
+					const inWell = wellOn && mouse.active && d < GRAVITY_RADIUS && d > 0.01;
 					if (inWell) {
-						// smoothstep falloff: gentle at the well edge, builds
-						// gradually toward the cursor, no spike at the core
+						// smoothstep falloff: the pull vanishes at the well edge
+						// and builds toward the cursor — weaker the farther a
+						// star sits from the pointer, no spike at the core
 						const t01 = Math.min(1, Math.max(0, 1 - d / GRAVITY_RADIUS));
 						const fall = t01 * t01 * (3 - 2 * t01);
-						// two incommensurate sines keep orbits erratical
-						const wob =
-							Math.sin(t * 0.0007 * s.floatSpeed + s.phase) * 0.6 +
-							Math.sin(t * 0.0013 * s.floatSpeed * 1.7 + s.phase2) * 0.4;
-						if (!s.captured) {
-							// per-star ellipse: size, eccentricity, orientation
-							s.captured = true;
-							s.orbR = 45 + Math.random() * 50;
-							s.ecc = 0.2 + Math.random() * 0.3;
-							s.orbA = Math.random() * Math.PI * 2;
-							s.orbO = Math.random() * Math.PI * 2;
-						}
 						// slow ramp-up: the well's influence eases in per star
 						// so nothing lurches the moment it enters
-						s.wellT += (1 - s.wellT) * 0.02;
-						s.orbA += (0.012 + 0.008 * Math.abs(s.dir)) * (1 + 0.35 * wob) * s.wellT;
-						// cursor at one focus of the ellipse; the radial spring
-						// tracks the orbit radius so the path stays elliptical
-						const rTarget = s.orbR * (1 + s.ecc * Math.cos(s.orbA + s.orbO));
+						s.wellT += (1 - s.wellT) * 0.04;
 						const nx = dx / d;
 						const ny = dy / d;
 						const pull = fall * 0.05 * s.wellT;
-						const swirl = fall * 0.18 * (1 + 0.35 * wob) * s.wellT;
-						const corr = (rTarget - d) * 0.006 * s.wellT;
-						s.vx += nx * (pull - corr) - ny * swirl * s.dir;
-						s.vy += ny * (pull - corr) + nx * swirl * s.dir;
-						// the drag toward the cursor stays gradual however
-						// stiff the orbit spring is: cap the inward component
-						// only, swirl and orbit tracking stay free
-						const vRad = s.vx * nx + s.vy * ny;
-						if (vRad > 0.35) {
-							s.vx -= nx * (vRad - 0.35);
-							s.vy -= ny * (vRad - 0.35);
-						}
+						// one steady swirl direction per star: a calm vortex,
+						// not the old per-frame wobble
+						const swirl = pull * 0.4 * s.dir;
+						// soft core: a short-range repulsion keeps the captured
+						// swarm a halo around the cursor instead of a single clump
+						const core = d < 24 ? (1 - d / 24) * 0.04 * s.wellT : 0;
+						s.vx += nx * (pull - core) - ny * swirl;
+						s.vy += ny * (pull - core) + nx * swirl;
+						// viscosity inside the well so stars settle into drift
+						// instead of slingshotting past the cursor
+						s.vx *= 0.93;
+						s.vy *= 0.93;
 					} else {
-						if (s.captured && (mouse.active || wellOn)) {
-							// on release: cancel any inward radial velocity and
-							// add a brief outward spread so the orbit doesn't
-							// leave a clump behind — measured from the orbit
-							// center, which the mouse may already have left
-							const ox = s.x - mousePrev.x;
-							const oy = s.y - mousePrev.y;
-							const inv = 1 / Math.max(Math.hypot(ox, oy), 0.01);
-							const ux = ox * inv;
-							const uy = oy * inv;
-							const vOut = s.vx * ux + s.vy * uy;
-							if (vOut < 0) {
-								s.vx -= ux * vOut;
-								s.vy -= uy * vOut;
-							}
-							const kick = 0.5 + Math.random() * 0.6;
-							s.vx += ux * kick;
-							s.vy += uy * kick;
-						}
-						s.captured = false;
 						s.wellT *= 0.9;
 					}
 					s.vx *= 0.9;
@@ -337,9 +286,9 @@
 					// speed cap: repeated captures while the cursor moves
 					// must not pile velocity into a runaway
 					const sp = Math.hypot(s.vx, s.vy);
-					if (sp > 1.2) {
-						s.vx = (s.vx / sp) * 1.2;
-						s.vy = (s.vy / sp) * 1.2;
+					if (sp > 0.9) {
+						s.vx = (s.vx / sp) * 0.9;
+						s.vy = (s.vy / sp) * 0.9;
 					}
 					s.x += s.vx;
 					s.y += s.vy;
