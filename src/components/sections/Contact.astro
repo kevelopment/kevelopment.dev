@@ -67,9 +67,14 @@ import { profile } from '../../data/profile';
 		position: absolute;
 		/* canvas is a replaced element: inset alone leaves it at its intrinsic
 		   600x300, so fit() sets the CSS box from the parent rect */
-		inset: -96px 0;
+		inset: 0;
 		pointer-events: none;
 		z-index: 0;
+		/* fade to nothing at both section borders so the nebula hands off
+		   fluidly to the sections above and below instead of ending on the
+		   hard edge of the clipped canvas */
+		mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 82%, transparent 100%);
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 82%, transparent 100%);
 	}
 	/* more opaque than the site glass and only a whisper of blur, so the
 	   nebula glows through the card instead of being blurred into mush */
@@ -93,7 +98,7 @@ import { profile } from '../../data/profile';
 		const r = parent.getBoundingClientRect();
 		// the nebula band stretches past the container to the viewport edges
 		const w = Math.max(r.width, document.documentElement.clientWidth);
-		const h = r.height + 192;
+		const h = r.height;
 		canvas.style.width = w + 'px';
 		canvas.style.height = h + 'px';
 		canvas.style.left = (r.width - w) / 2 + 'px';
@@ -217,7 +222,7 @@ import { profile } from '../../data/profile';
 			const prect = parent.getBoundingClientRect();
 			if (card) {
 				const crect = card.getBoundingClientRect();
-				cy = crect.top + crect.height / 2 - prect.top + 96;
+				cy = crect.top + crect.height / 2 - prect.top;
 			}
 			// parallax: the nebula trails the scroll, drifting ~150px across the
 			// full traverse so it reads as depth behind the card
