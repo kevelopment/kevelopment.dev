@@ -2,37 +2,35 @@
 import SectionHeading from '../SectionHeading.astro';
 import { experience } from '../../data/experience';
 
-/**
- * Orbit diagram: the core is the current role; every past stop rides a dashed
- * orbit ring, the farthest ring the oldest. Planets sit at staggered angles
- * and the rings turn slowly; a planet lights up while its card is in view.
- */
-const orbits = [
-	{ ring: 36, dur: 140, angle: 205 },
-	{ ring: 58, dur: 200, angle: 85 },
-	{ ring: 80, dur: 260, angle: 335 },
-].map((o) => ({
-	...o,
-	left: 50 + (o.ring / 2) * Math.cos((o.angle * Math.PI) / 180),
-	top: 50 + (o.ring / 2) * Math.sin((o.angle * Math.PI) / 180),
-}));
 
-// planet surface treatments for the three past stops: banded gas giant,
-// crescent-lit rock, hazy distant world
-const planets = [
+// Each planet gets its own surface treatment — glowing star (current role),
+// banded gas giant, crescent-lit rock, hazy distant world
+const nodeStyles = [
 	{
-		bg: 'repeating-linear-gradient(-15deg, color-mix(in srgb, var(--accent) 30%, transparent) 0 3px, transparent 3px 7px), radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--secondary) 75%, transparent), color-mix(in srgb, var(--accent) 45%, transparent))',
-		op: '0.95',
+		bg: 'radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--accent) 100%, transparent), color-mix(in srgb, var(--accent) 70%, transparent))',
+		op: '1',
+		shadow: '0 0 40px -8px var(--accent), inset 0 0 20px -10px rgb(255 255 255 / 0.3)',
 		filter: '',
 	},
+
 	{
-		bg: 'radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--secondary) 70%, transparent), color-mix(in srgb, var(--accent) 35%, transparent))',
-		op: '0.85',
+		bg: 'repeating-linear-gradient(-15deg, color-mix(in srgb, var(--foreground) 12%, transparent) 0 3px, transparent 3px 7px), radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--foreground) 65%, transparent), color-mix(in srgb, var(--foreground) 35%, transparent))',
+		op: '0.9',
+		shadow: '0 0 24px -8px color-mix(in srgb, var(--foreground) 40%, transparent)',
 		filter: '',
 	},
+
 	{
-		bg: 'radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--secondary) 25%, transparent))',
-		op: '0.7',
+		bg: 'radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--muted) 70%, var(--accent) 30%), color-mix(in srgb, var(--muted) 40%, var(--accent) 15%))',
+		op: '0.75',
+		shadow: 'inset -10px -8px 18px rgb(0 0 0 / 0.5)',
+		filter: '',
+	},
+
+	{
+		bg: 'radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--muted) 60%, var(--accent) 25%), color-mix(in srgb, var(--muted) 25%, var(--accent) 10%))',
+		op: '0.6',
+		shadow: '',
 		filter: 'blur(0.8px)',
 	},
 ];
@@ -42,109 +40,171 @@ const planets = [
 	<div class="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
 		<SectionHeading title="Four stops from student to freelance" subtitle="2014 — today" />
 
-		<div class="mt-16 grid gap-12 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16">
-			<div class="reveal relative self-start lg:sticky lg:top-0 lg:flex lg:h-svh lg:items-center">
-				<div class="relative mx-auto aspect-square w-full max-w-[20rem] lg:max-w-[24rem]" aria-hidden="true">
-				{
-					orbits.map((o, i) => (
-						<span
-							class="op-ring"
-							data-orbit-ring={i + 1}
-							style={{ width: `${o.ring}%`, height: `${o.ring}%`, animationDuration: `${o.dur}s` }}
-						></span>
-					))
-				}
+		<div class="traj-wrap mt-16">
+			<!-- the trail: a soft galaxy band (blurred gradient strokes) with a
+			     bright core line and a river of star dust, plus larger bodies
+			     drifting between the stops — clipped so nothing shines through
+			     the planets (script fills it in) -->
+			<svg class="traj-trail" aria-hidden="true">
+				<defs>
+					<linearGradient id="traj-band-gradient" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="var(--accent)" stop-opacity=".3" />
+						<stop offset=".5" stop-color="var(--accent)" stop-opacity=".16" />
+						<stop offset="1" stop-color="var(--foreground)" stop-opacity=".07" />
+					</linearGradient>
+					<!-- soft star dots: radial falloff instead of hard edges,
+					     mirroring the CosmicField starfield's look -->
+					<radialGradient id="dust-starlight">
+						<stop offset="0" stop-color="var(--foreground)" stop-opacity="1" />
+						<stop offset=".35" stop-color="var(--foreground)" stop-opacity=".5" />
+						<stop offset="1" stop-color="var(--foreground)" stop-opacity="0" />
+					</radialGradient>
+					<radialGradient id="dust-accent">
+						<stop offset="0" stop-color="var(--accent)" stop-opacity="1" />
+						<stop offset=".35" stop-color="var(--accent)" stop-opacity=".5" />
+						<stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+					</radialGradient>
+					<radialGradient id="dust-secondary">
+						<stop offset="0" stop-color="var(--secondary)" stop-opacity="1" />
+						<stop offset=".35" stop-color="var(--secondary)" stop-opacity=".5" />
+						<stop offset="1" stop-color="var(--secondary)" stop-opacity="0" />
+					</radialGradient>
+					<!-- rare warm giants: real fields mix cool white with a few
+					     amber stars, pure cool tints read as plastic -->
+					<radialGradient id="dust-warm">
+						<stop offset="0" stop-color="#e9b180" stop-opacity="1" />
+						<stop offset=".35" stop-color="#e9b180" stop-opacity=".5" />
+						<stop offset="1" stop-color="#e9b180" stop-opacity="0" />
+					</radialGradient>
+					<filter id="traj-blur-lg" x="-120%" y="-15%" width="340%" height="130%">
+						<feGaussianBlur stdDeviation="12" />
+					</filter>
+					<filter id="traj-blur-md" x="-100%" y="-15%" width="300%" height="130%">
+						<feGaussianBlur stdDeviation="8" />
+					</filter>
+					<filter id="traj-blur-sm" x="-90%" y="-15%" width="280%" height="130%">
+						<feGaussianBlur stdDeviation="3" />
+					</filter>
+					<filter id="traj-blur-xl" x="-150%" y="-20%" width="400%" height="140%">
+						<feGaussianBlur stdDeviation="20" />
+					</filter>
+					<clipPath id="traj-clip">
+						<path class="traj-clip-path" clip-rule="evenodd" d="" />
+					</clipPath>
+				</defs>
+				<!-- band unclipped: the opaque planets paint over it, so the
+				     galaxy flows behind them instead of being cut around them -->
+				<g class="traj-bands">
+					{/* wide halo under the plane: a first, very soft falloff step
+					    so the band's sides dissolve instead of ending */}
+					<path class="traj-band-halo" d="" fill="url(#traj-band-gradient)" opacity=".28" filter="url(#traj-blur-xl)" />
+					<path class="traj-band" d="" fill="url(#traj-band-gradient)" filter="url(#traj-blur-lg)" />
+					<path class="traj-band" d="" fill="url(#traj-band-gradient)" opacity=".26" filter="url(#traj-blur-md)" />
+					<!-- knots + absorption lanes: texture so the plane reads as
+					     a stellar field, not a uniform smear -->
+					<g class="traj-clump" filter="url(#traj-blur-lg)"></g>
+					<g class="traj-lanes" filter="url(#traj-blur-md)" fill="none" stroke="var(--background)"></g>
+				</g>
+				<g clip-path="url(#traj-clip)">
+					{/* geometry carrier only: the dust river, lanes and knots
+					    sample this curve, nothing paints it */}
+					<path class="traj-line" d="" fill="none" />
+					<g class="traj-stars"></g>
+					<g class="traj-deco"></g>
+				</g>
+			</svg>
 
-				{/* the core: the current role, a lit star with a slow halo */}
-				<span class="op-core">
-					<span class="op-core-ping"></span>
-					<span class="op-core-body">
-						<span class="op-core-surface" aria-hidden="true"></span>
-					</span>
-				</span>
-
+			<ol class="traj-plane">
 				{
-					orbits.map((o, i) => (
-						<div class="op-orbit" style={{ animationDuration: `${o.dur}s` }}>
-							<span
-								class={`op-planet p${i + 1}`}
-								data-orbit-planet={i + 1}
-								style={{
-									left: `${o.left}%`,
-									top: `${o.top}%`,
-									background: planets[i].bg,
-									opacity: planets[i].op,
-									filter: planets[i].filter,
-								}}
-							></span>
-						</div>
-					))
-				}
-				</div>
-			</div>
+					experience.map((entry, i) => {
+						const s = nodeStyles[i];
+						return (
+							<li class="traj-row relative grid grid-cols-[52px_1fr] gap-3 pb-16 sm:grid-cols-[200px_1fr] sm:gap-10 lg:grid-cols-[240px_1fr]">
+								<div class="traj-nodecol reveal relative min-h-[80px] sm:min-h-[100px]" aria-hidden="true">
+									{/* current role pulse */}
+									{entry.current && (
+										<span class="traj-ping absolute left-1/2 top-1/2 rounded-full bg-accent"></span>
+									)}
+									{/* planet — the current role gets a full surface
+									    layer: shaded sphere + drifting features read as
+									    a rotating planet; older stops stay flat discs */}
+									<span
+										class="traj-node absolute left-1/2 top-1/2 rounded-full"
+										style={{
+											background: s.bg,
+											opacity: s.op,
+											boxShadow: s.shadow,
+											filter: s.filter,
+										}}
+									>
+										{entry.current && <span class="traj-planet-surface" aria-hidden="true"></span>}
+										{/* shared sphere shading for the flat discs:
+										    specular top-left, terminator bottom-right,
+										    limb darkening at the rim */}
+										{!entry.current && <span class="traj-shade" aria-hidden="true"></span>}
+									</span>
+								</div>
 
-			<ol class="space-y-10">
-				{
-					experience.map((entry, i) => (
-						<li class="exp-row" data-stop={i}>
-							<div
-								class={`reveal glass-quiet rounded-3xl p-6 transition-all duration-300 sm:p-8 ${
-									entry.current
-										? 'border-accent/40 shadow-[0_0_30px_-10px_var(--accent)]'
-										: 'hover:border-accent/30'
-								}`}
-							>
-								<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-									<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-										<h3 class="font-display text-xl font-semibold tracking-tight text-balance sm:text-2xl">{entry.role}</h3>
-										{entry.current && (
-											<span class="flex items-center gap-2">
-												<span class="relative flex h-2.5 w-2.5">
-													<span
-														class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-secondary opacity-60"></span>
-													<span
-														class="relative inline-flex h-2.5 w-2.5 rounded-full bg-secondary"></span>
-												</span>
-												<span
-													class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-													Current
-												</span>
-											</span>
+								{/* experience card */}
+								<div class="traj-tile">
+									<div class={`reveal glass-quiet rounded-3xl p-6 transition-all duration-300 sm:p-8 ${
+										entry.current
+											? 'border-accent/40 shadow-[0_0_30px_-10px_var(--accent)]'
+											: 'hover:border-accent/30'
+									}`}>
+										<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+											<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+												<h3 class="font-display text-xl font-semibold tracking-tight text-balance sm:text-2xl">{entry.role}</h3>
+												{entry.current && (
+													<span class="flex items-center gap-2">
+														<span class="relative flex h-2.5 w-2.5">
+															<span
+																class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-secondary opacity-60"></span>
+															<span
+																class="relative inline-flex h-2.5 w-2.5 rounded-full bg-secondary"></span>
+														</span>
+														<span
+															class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+															Current
+														</span>
+													</span>
+												)}
+											</div>
+											<span class="whitespace-nowrap font-mono text-xs uppercase tracking-wider text-muted">{entry.period}</span>
+										</div>
+										<p class="mt-2 text-sm font-medium text-accent">{entry.company}</p>
+
+										{entry.intro && <p class="mt-4 text-base leading-relaxed text-muted">{entry.intro}</p>}
+
+										{entry.paragraphs && (
+											<div class="mt-4 space-y-3">
+												{entry.paragraphs.map((paragraph) => (
+													<p class="max-w-prose text-base leading-relaxed text-muted text-pretty">{paragraph}</p>
+												))}
+											</div>
+										)}
+
+										{entry.bullets && (
+											<ul class="mt-4 max-w-prose space-y-2.5">
+												{entry.bullets.map((bullet) => (
+													<li class="flex gap-3 text-base text-muted">
+														<span aria-hidden="true" class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary/80"></span>
+														<span class="text-pretty">{bullet}</span>
+													</li>
+												))}
+											</ul>
+										)}
+
+										{entry.thesis && (
+											<p class="mt-4 rounded-xl bg-accent-soft/50 px-4 py-3 font-mono text-xs leading-relaxed text-foreground">
+												{entry.thesis}
+											</p>
 										)}
 									</div>
-									<span class="whitespace-nowrap font-mono text-xs uppercase tracking-wider text-muted">{entry.period}</span>
 								</div>
-								<p class="mt-2 text-sm font-medium text-accent">{entry.company}</p>
-
-								{entry.intro && <p class="mt-4 text-base leading-relaxed text-muted">{entry.intro}</p>}
-
-								{entry.paragraphs && (
-									<div class="mt-4 space-y-3">
-										{entry.paragraphs.map((paragraph) => (
-											<p class="max-w-prose text-base leading-relaxed text-muted text-pretty">{paragraph}</p>
-										))}
-									</div>
-								)}
-
-								{entry.bullets && (
-									<ul class="mt-4 max-w-prose space-y-2.5">
-										{entry.bullets.map((bullet) => (
-											<li class="flex gap-3 text-base text-muted">
-												<span aria-hidden="true" class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary/80"></span>
-												<span class="text-pretty">{bullet}</span>
-											</li>
-										))}
-									</ul>
-								)}
-
-								{entry.thesis && (
-									<p class="mt-4 rounded-xl bg-accent-soft/50 px-4 py-3 font-mono text-xs leading-relaxed text-foreground">
-										{entry.thesis}
-									</p>
-								)}
-							</div>
-						</li>
-					))
+							</li>
+						);
+					})
 				}
 			</ol>
 		</div>
@@ -152,95 +212,83 @@ const planets = [
 </section>
 
 <style>
-	/* dashed orbit rings; the dash pattern turning is the slow motion cue */
-	.op-ring {
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		translate: -50% -50%;
-		border: 1px dashed color-mix(in srgb, var(--foreground) 16%, transparent);
-		border-radius: 9999px;
-		animation: orbit-spin linear infinite;
-		transition: border-color 300ms var(--ease-out);
+	.traj-wrap {
+		position: relative;
 	}
-	.op-ring.lit {
-		border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-	}
-	@keyframes orbit-spin {
-		to {
-			transform: rotate(1turn);
-		}
+	.traj-plane {
+		position: relative;
 	}
 
-	/* each ring's planet rides the rotating ring; spheres need no counter-
-	   rotation to stay upright */
-	.op-orbit {
-		position: absolute;
-		inset: 0;
-		animation: orbit-spin linear infinite;
+	/* planet sizes by position — current (top) large and bright, oldest small
+	   and dim; mobile overrides a tighter scale */
+	.traj-row:nth-child(1) { --psize: 56px; }
+	.traj-row:nth-child(2) { --psize: 44px; }
+	.traj-row:nth-child(3) { --psize: 36px; }
+	.traj-row:nth-child(4) { --psize: 30px; }
+	@media (max-width: 639px) {
+		.traj-row:nth-child(1) { --psize: 42px; }
+		.traj-row:nth-child(2) { --psize: 33px; }
+		.traj-row:nth-child(3) { --psize: 27px; }
+		.traj-row:nth-child(4) { --psize: 22px; }
 	}
-	.op-planet {
-		position: absolute;
+
+	.traj-node {
+		width: var(--psize);
+		height: var(--psize);
+	}
+	.traj-ping {
+		width: var(--psize);
+		height: var(--psize);
+	}
+
+	/* planets pop in with the spring once their row reveals */
+	.traj-node {
 		translate: -50% -50%;
-		border-radius: 9999px;
+		scale: 0.6;
+		opacity: 0;
 		transition:
-			scale 300ms var(--ease-out),
-			box-shadow 300ms var(--ease-out);
+			scale 700ms var(--ease-spring) 150ms,
+			opacity 500ms var(--ease-out) 150ms;
 	}
-	.p1 {
-		width: 44px;
-		height: 44px;
-		box-shadow: 0 0 24px -8px color-mix(in srgb, var(--secondary) 55%, transparent);
-	}
-	.p2 {
-		width: 36px;
-		height: 36px;
-		box-shadow: inset -8px -6px 14px rgb(0 0 0 / 0.35);
-	}
-	.p3 {
-		width: 28px;
-		height: 28px;
-	}
-	@media (max-width: 639px) {
-		.p1 {
-			width: 36px;
-			height: 36px;
-		}
-		.p2 {
-			width: 29px;
-			height: 29px;
-		}
-		.p3 {
-			width: 23px;
-			height: 23px;
-		}
-	}
-	/* a planet lights while its card is in view */
-	.op-planet.lit {
-		scale: 1.12;
-		box-shadow: 0 0 28px -6px var(--accent);
+	.is-visible .traj-node {
+		scale: 1;
+		opacity: 1;
 	}
 
-	/* the core star: lit sphere, drifting surface features, slow halo */
-	.op-core {
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		translate: -50% -50%;
-		width: 56px;
-		height: 56px;
+	/* hovering or focusing a card lights its checkpoint: the planet lifts
+	   and glows (drop-shadow on the column follows the planet silhouette
+	   regardless of the inline surface styles) and the orbit ring gains
+	   accent ink */
+	.traj-nodecol {
+		transition: filter 300ms var(--ease-out);
 	}
-	@media (max-width: 639px) {
-		.op-core {
-			width: 42px;
-			height: 42px;
+	.traj-row:hover .traj-node,
+	.traj-row:focus-within .traj-node {
+		scale: 1.08;
+	}
+	.traj-row:hover .traj-nodecol,
+	.traj-row:focus-within .traj-nodecol {
+		filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent));
+	}
+
+	/* the galactic plane swells slowly — opacity only, never layout */
+	.traj-bands {
+		animation: bands-breathe 16s ease-in-out infinite;
+	}
+	@keyframes bands-breathe {
+		0%,
+		100% {
+			opacity: 0.88;
+		}
+		50% {
+			opacity: 1;
 		}
 	}
-	.op-core-ping {
-		position: absolute;
-		inset: 0;
-		border-radius: 9999px;
-		background: var(--accent);
+
+	/* the halo breathes slowly (3.4s) instead of Tailwind's 1s ping — the
+	   old loop read as blinking; reduced motion gets a static soft halo */
+	.traj-ping {
+		translate: -50% -50%;
 		opacity: 0;
 		animation: planet-pulse 3.4s var(--ease-out) infinite;
 	}
@@ -255,25 +303,34 @@ const planets = [
 			transform: scale(1.55);
 		}
 	}
-	.op-core-body {
-		position: absolute;
-		inset: 0;
-		overflow: hidden;
-		border-radius: 9999px;
-		background: radial-gradient(
-			circle at 35% 35%,
-			var(--accent),
-			color-mix(in srgb, var(--accent) 70%, transparent)
-		);
-		box-shadow:
-			0 0 40px -8px var(--accent),
-			inset 0 0 20px -10px rgb(255 255 255 / 0.3);
+	@media (prefers-reduced-motion: reduce) {
+		.traj-ping {
+			animation: none;
+			transform: none;
+			opacity: 0.15;
+		}
 	}
-	.op-core-surface {
+
+	/* past stops are flat discs by design; this overlay gives them the same
+	   lit-sphere read as the current role's surface layer */
+	.traj-shade {
 		position: absolute;
 		inset: 0;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.12) 22%, transparent 45%),
+			radial-gradient(circle at 70% 74%, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.14) 45%, transparent 70%),
+			radial-gradient(circle at 50% 50%, transparent 55%, rgb(0 0 0 / 0.26) 82%, rgb(0 0 0 / 0.42) 100%);
+	}
+
+	/* current-role planet: sphere shaded like a lit body, terminator at the
+	   limb, specular top-left; darker surface features drift across the disc
+	   on a seamless repeat so the planet reads as slowly rotating */
+	.traj-planet-surface {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
 		overflow: hidden;
-		border-radius: 9999px;
 		background: radial-gradient(
 			circle at 33% 30%,
 			color-mix(in srgb, var(--accent) 55%, white) 0%,
@@ -281,12 +338,12 @@ const planets = [
 			color-mix(in srgb, var(--accent) 60%, black) 100%
 		);
 	}
-	.op-core-surface::before {
+	.traj-planet-surface::before {
 		content: '';
 		position: absolute;
 		inset: 0;
-		/* every feature's visible extent stays inside the 120px tile, so the
-		   repeat-x wrap is seamless */
+		/* every feature's visible extent (70% of its ellipse) stays inside the
+		   120px tile, so the repeat-x wrap is seamless: no cut at the seam */
 		background-image: radial-gradient(
 				ellipse 30% 22% at 22% 34%,
 				color-mix(in srgb, var(--accent) 42%, black) 0%,
@@ -317,11 +374,11 @@ const planets = [
 		opacity: 0.65;
 		animation: planet-spin 14s linear infinite;
 	}
-	.op-core-surface::after {
+	.traj-planet-surface::after {
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: 9999px;
+		border-radius: 50%;
 		background:
 			radial-gradient(circle at 33% 30%, rgb(255 255 255 / 0.55) 0%, transparent 26%),
 			radial-gradient(circle at 50% 50%, transparent 50%, rgb(0 0 0 / 0.32) 80%, rgb(0 0 0 / 0.5) 100%);
@@ -331,45 +388,425 @@ const planets = [
 			background-position-x: -120px;
 		}
 	}
-
-	/* reduced motion: keep the hierarchy, drop the movement */
 	@media (prefers-reduced-motion: reduce) {
-		.op-ring,
-		.op-orbit {
+		.traj-planet-surface::before {
 			animation: none;
 		}
-		.op-core-ping {
+	}
+
+	/* the star trail fades in when the section arrives; the orbit line draws
+	   itself (pathLength=1 makes the dash math trivial) */
+	.traj-trail {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 800ms var(--ease-out) 200ms;
+	}
+	.traj-trail.trail-in {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.traj-bands {
 			animation: none;
-			transform: none;
-			opacity: 0.15;
 		}
-		.op-core-surface::before {
-			animation: none;
-		}
-		.op-planet.lit {
+		.traj-node {
 			scale: 1;
+			opacity: 1;
+			transition: none;
+		}
+		.traj-row:hover .traj-node,
+		.traj-row:focus-within .traj-node {
+			scale: 1;
+		}
+		.traj-trail {
+			opacity: 1;
+			transition: none;
 		}
 	}
 </style>
 
 <script>
-	// light a planet (and its ring) while its card is in view
-	const rows = Array.from(document.querySelectorAll<HTMLElement>('.exp-row'));
-	const planetEls = Array.from(document.querySelectorAll<HTMLElement>('[data-orbit-planet]'));
-	const ringEls = Array.from(document.querySelectorAll<HTMLElement>('[data-orbit-ring]'));
-	if (rows.length > 0) {
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					const stop = Number((entry.target as HTMLElement).dataset.stop ?? 0);
-					if (stop === 0) continue;
-					const lit = entry.isIntersecting;
-					planetEls[stop - 1]?.classList.toggle('lit', lit);
-					ringEls[stop - 1]?.classList.toggle('lit', lit);
+	(function () {
+		const plane = document.querySelector('.traj-plane');
+		const trail = document.querySelector('.traj-trail');
+		if (!(plane instanceof HTMLElement) || !(trail instanceof SVGSVGElement)) return;
+
+		const line = trail.querySelector('.traj-line');
+		const stars = trail.querySelector('.traj-stars');
+		const deco = trail.querySelector('.traj-deco');
+		const bands = trail.querySelectorAll('.traj-band');
+		const halo = trail.querySelector('.traj-band-halo');
+		const clipPath = trail.querySelector('.traj-clip-path');
+		const lanes = trail.querySelector('.traj-lanes');
+		const clumps = trail.querySelector('.traj-clump');
+		if (
+			!(line instanceof SVGPathElement) ||
+			!(stars instanceof SVGGElement) ||
+			!(deco instanceof SVGGElement) ||
+			!(clipPath instanceof SVGPathElement) ||
+			!(lanes instanceof SVGGElement) ||
+			!(clumps instanceof SVGGElement) ||
+			!(halo instanceof SVGPathElement)
+		)
+			return;
+
+		// narrowed captures: closures (draw, observers) see non-null types
+		// without depending on narrowing rules
+		const planeEl: HTMLElement = plane;
+		const trailEl: SVGSVGElement = trail;
+		const lineEl: SVGPathElement = line;
+		const starsEl: SVGGElement = stars;
+		const decoEl: SVGGElement = deco;
+		const clipPathEl: SVGPathElement = clipPath;
+		const lanesEl: SVGGElement = lanes;
+		const clumpsEl: SVGGElement = clumps;
+		const haloEl: SVGPathElement = halo;
+		var SVG_NS = 'http://www.w3.org/2000/svg' as const;
+
+		var reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+		function prefersReducedMotion() {
+			return reducedMotionMql.matches;
+		}
+
+		// seeded PRNG: draw() re-runs on every ResizeObserver tick, and with
+		// Math.random() the whole river reshuffled on any layout change; a
+		// fixed seed per draw keeps the starfield stable across redraws
+		function mulberry32(seed: number) {
+			return function () {
+				seed |= 0;
+				seed = (seed + 0x6d2b79f5) | 0;
+				var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+				t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+				return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+			};
+		}
+
+		// four-point sparkle, unit radius — scaled per star
+		var SPARKLE =
+			'M0,-1C0.18,-0.32 0.32,-0.18 1,0C0.32,0.18 0.18,0.32 0,1C-0.18,0.32 -0.32,0.18 -1,0C-0.32,-0.18 -0.18,-0.32 0,-1Z';
+		var DENT = 18; // lateral sway between planets — dents, not zigzag
+
+		function draw() {
+			var rand = mulberry32(20260630);
+			var rows = Array.prototype.filter.call(
+				planeEl.children,
+				function (el) {
+					return el instanceof HTMLLIElement;
 				}
+			) as HTMLLIElement[];
+			if (rows.length === 0) return;
+
+			// layout coordinates (offset*): stable across reveal animations
+			var pts = rows
+				.map(function (li) {
+					var col = li.querySelector('.traj-nodecol');
+					if (!(col instanceof HTMLElement)) return null;
+					return {
+						x: li.offsetLeft + col.offsetLeft + col.offsetWidth / 2,
+						y: li.offsetTop + col.offsetTop + col.offsetHeight / 2,
+					};
+				})
+				.filter(function (p): p is { x: number; y: number } {
+					return p !== null;
+				});
+			if (pts.length !== rows.length) return;
+
+			// the band runs past the oldest stop and dissolves below it
+			var lastPt = pts[pts.length - 1];
+			pts.push({ x: lastPt.x + 6, y: lastPt.y + 110 });
+
+			// clip holes: nothing may shine through the planets
+			var dClip = 'M0 0H' + planeEl.offsetWidth + 'V' + planeEl.offsetHeight + 'H0Z';
+			rows.forEach(function (li, i) {
+				var node = li.querySelector('.traj-node');
+				if (!(node instanceof HTMLElement)) return;
+				var r = node.offsetWidth / 2 + 6;
+				var cx = pts[i].x;
+				var cy = pts[i].y;
+				dClip +=
+					'M' + (cx - r) + ' ' + cy +
+					'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0' +
+					'a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0Z';
+			});
+			clipPathEl.setAttribute('d', dClip);
+
+			// one quadratic chain: planets anchor, slight alternating dents
+			// between them keep the line calm
+			var d = 'M ' + pts[0].x + ' ' + pts[0].y;
+			for (var i = 0; i < pts.length - 1; i++) {
+				var a = pts[i];
+				var b = pts[i + 1];
+				var cx = (a.x + b.x) / 2 + (i % 2 === 0 ? DENT : -DENT);
+				var cy = (a.y + b.y) / 2;
+				d += ' Q ' + cx + ' ' + cy + ' ' + b.x + ' ' + b.y;
+			}
+			lineEl.setAttribute('d', d);
+			var length = lineEl.getTotalLength();
+
+			// tapered galaxy plane: filled polygon hugging the core line — wide
+			// at the present, narrowing toward the origin — blurred so the side
+			// edges dissolve into the dust instead of cutting
+			var narrow = window.matchMedia('(max-width: 639px)').matches;
+			var wTop = (narrow ? 24 : 32) / 2;
+			var wBot = 5;
+			var steps = 28;
+			var leftPts = [];
+			var rightPts = [];
+			var innerL = [];
+			var innerR = [];
+			var laneA: string[] = [];
+			var laneB: string[] = [];
+			var haloL: string[] = [];
+			var haloR: string[] = [];
+			for (var bi = 0; bi <= steps; bi++) {
+				var bt = bi / steps;
+				var bl = bt * length;
+				var bp = lineEl.getPointAtLength(bl);
+				var b2 = lineEl.getPointAtLength(Math.min(bl + 2, length));
+				var b1 = lineEl.getPointAtLength(Math.max(bl - 2, 0));
+				var btx = b2.x - b1.x;
+				var bty = b2.y - b1.y;
+				var btl = Math.hypot(btx, bty) || 1;
+				/* taper bends toward the bottom: the plane stays broad at the
+				   present and thins to a thread at the origin */
+				var bw = wTop + (wBot - wTop) * (bt * bt);
+				var bnx = (-bty / btl) * bw;
+				var bny = (btx / btl) * bw;
+				leftPts.push((bp.x + bnx).toFixed(1) + ' ' + (bp.y + bny).toFixed(1));
+				rightPts.push((bp.x - bnx).toFixed(1) + ' ' + (bp.y - bny).toFixed(1));
+				innerL.push((bp.x + bnx * 0.45).toFixed(1) + ' ' + (bp.y + bny * 0.45).toFixed(1));
+				innerR.push((bp.x - bnx * 0.45).toFixed(1) + ' ' + (bp.y - bny * 0.45).toFixed(1));
+				/* lanes ride inside the band edge so they stay cut into the
+				   plane as it thins */
+				laneA.push((bp.x + (-bty / btl) * bw * 0.45).toFixed(1) + ' ' + (bp.y + (btx / btl) * bw * 0.45).toFixed(1));
+				laneB.push((bp.x - (-bty / btl) * bw * 0.55).toFixed(1) + ' ' + (bp.y - (btx / btl) * bw * 0.55).toFixed(1));
+				haloL.push((bp.x + bnx * 2.2).toFixed(1) + ' ' + (bp.y + bny * 2.2).toFixed(1));
+				haloR.push((bp.x - bnx * 2.2).toFixed(1) + ' ' + (bp.y - bny * 2.2).toFixed(1));
+			}
+			bands[0].setAttribute('d', 'M' + leftPts.join('L') + 'L' + rightPts.reverse().join('L') + 'Z');
+			bands[1].setAttribute('d', 'M' + innerL.join('L') + 'L' + innerR.reverse().join('L') + 'Z');
+			haloEl.setAttribute('d', 'M' + haloL.join('L') + 'L' + haloR.reverse().join('L') + 'Z');
+
+			// absorption lanes: dim cuts parallel to the core, like the dust
+			// lanes crossing a real galaxy plane
+			while (lanesEl.firstChild) lanesEl.removeChild(lanesEl.firstChild);
+			[
+				{ pts: laneA, w: 9, op: 0.5 },
+				{ pts: laneB, w: 7, op: 0.34 },
+			].forEach(function (ld) {
+				var lp = document.createElementNS(SVG_NS, 'path');
+				lp.setAttribute('d', 'M' + ld.pts.join('L'));
+				lp.setAttribute('stroke-width', String(ld.w));
+				lp.setAttribute('stroke-opacity', String(ld.op));
+				lanesEl.appendChild(lp);
+			});
+
+			// clumpy bright knots: real stellar fields are not uniform smears
+			while (clumpsEl.firstChild) clumpsEl.removeChild(clumpsEl.firstChild);
+			for (var ki = 0; ki < 4; ki++) {
+				var kt = rand() * length;
+				var kp = lineEl.getPointAtLength(kt);
+				var kq = lineEl.getPointAtLength(Math.min(kt + 2, length));
+				var kang = (Math.atan2(kq.y - kp.y, kq.x - kp.x) * 180) / Math.PI;
+				var ke = document.createElementNS(SVG_NS, 'ellipse');
+				ke.setAttribute('cx', String(kp.x));
+				ke.setAttribute('cy', String(kp.y));
+				ke.setAttribute('rx', String(24 + rand() * 18));
+				ke.setAttribute('ry', String(10 + rand() * 8));
+				ke.setAttribute('transform', 'rotate(' + kang.toFixed(1) + ' ' + kp.x + ' ' + kp.y + ')');
+				ke.setAttribute('fill', 'var(--accent)');
+				ke.setAttribute('opacity', (0.05 + rand() * 0.05).toFixed(2));
+				clumpsEl.appendChild(ke);
+			}
+
+			// star river: dust scattered around the core line — dense at the
+			// galactic plane, thinning toward the edges — with bright stars
+			// punctuating it, each twinkling on its own clock
+			while (starsEl.firstChild) starsEl.removeChild(starsEl.firstChild);
+			function dustStar(at: number, spread: number, bright: boolean, faint?: boolean) {
+				var p = lineEl.getPointAtLength(at);
+				var p2 = lineEl.getPointAtLength(Math.min(at + 2, length));
+				var p1 = lineEl.getPointAtLength(Math.max(at - 2, 0));
+				var tx = p2.x - p1.x;
+				var ty = p2.y - p1.y;
+				var tl = Math.hypot(tx, ty) || 1;
+				// gaussian-ish lateral density: dust clumps toward the plane
+				// core the way a real stellar band does
+				var j = ((rand() + rand() + rand()) / 1.5 - 1) * spread;
+				var x = p.x + (-ty / tl) * j;
+				var y = p.y + (tx / tl) * j;
+				// tint mix: cool white dominant, teal/green ties to the site,
+				// rare amber giants for realism
+				var tint = rand();
+				var grad =
+					tint < 0.55 ? 'dust-starlight' :
+					tint < 0.72 ? 'dust-accent' :
+					tint < 0.86 ? 'dust-secondary' :
+					tint < 0.97 ? 'dust-warm' : 'dust-starlight';
+				var star = document.createElementNS(SVG_NS, 'circle');
+				star.setAttribute('cx', String(x));
+				star.setAttribute('cy', String(y));
+				// skewed size distribution: many faint, few bright
+				star.setAttribute('r', String(bright ? 1.4 + rand() * 1.1 : faint ? 0.5 + rand() * 0.7 : 0.7 + 1.5 * Math.pow(rand(), 2.2)));
+				star.setAttribute('fill', 'url(#' + grad + ')');
+				// depth: most dust faint, a few bright
+				var op = bright ? 0.4 + rand() * 0.16 : faint ? 0.08 + rand() * 0.16 : 0.12 + rand() * 0.34;
+				if (bright) {
+					// glow halo, like the background's bright stars
+					var halo = document.createElementNS(SVG_NS, 'circle');
+					halo.setAttribute('cx', String(x));
+					halo.setAttribute('cy', String(y));
+					halo.setAttribute('r', String(6 + rand() * 4));
+					halo.setAttribute('fill', 'url(#' + grad + ')');
+					halo.setAttribute('opacity', '.12');
+					starsEl.appendChild(halo);
+					// occasional flare on the brightest
+					if (rand() < 0.35) {
+						var flare = document.createElementNS(SVG_NS, 'path');
+						flare.setAttribute('d', SPARKLE);
+						flare.setAttribute(
+							'transform',
+							'translate(' + x + ' ' + y + ') rotate(' + rand() * 90 + ') scale(' + (2.2 + rand() * 1.0) + ')'
+						);
+						flare.setAttribute('fill', 'url(#' + grad + ')');
+						flare.setAttribute('opacity', '.38');
+						starsEl.appendChild(flare);
+					}
+				}
+				star.style.setProperty('opacity', op.toFixed(2));
+				if (!prefersReducedMotion()) {
+					// gentle twinkle — the background field never dips below
+					// ~65%, hard pulses read as blinking
+					star.animate(
+						[{ opacity: op }, { opacity: op * 0.7 }, { opacity: op }],
+						{
+							duration: (3.2 + rand() * 2.6) * 1000,
+							delay: -rand() * 5000,
+							iterations: Infinity,
+							easing: 'ease-in-out',
+						}
+					);
+					if (bright) {
+						// micro-drift: bright stars wander a couple of px on a
+						// slow clock, like seeing-limited shimmer
+						var mx = (rand() * 2 - 1) * 2.5;
+						var my = (rand() * 2 - 1) * 2.5;
+						star.animate(
+							[
+								{ transform: 'translate(0px, 0px)' },
+								{ transform: 'translate(' + mx.toFixed(1) + 'px, ' + my.toFixed(1) + 'px)' },
+								{ transform: 'translate(0px, 0px)' },
+							],
+							{
+								duration: (9 + rand() * 8) * 1000,
+								delay: -rand() * 9000,
+								iterations: Infinity,
+								easing: 'ease-in-out',
+							}
+						);
+					}
+				}
+				starsEl.appendChild(star);
+			}
+			var s;
+			for (s = 8 + rand() * 10; s < length; s += 9 + rand() * 14) {
+				dustStar(s, 10 - 5 * (s / length), false);
+			}
+			for (s = 60 + rand() * 60; s < length; s += 120 + rand() * 90) {
+				dustStar(s, 5, true);
+			}
+			// stray particles drifting off the plane dissolve its silhouette
+			for (s = 40 + rand() * 50; s < length; s += 50 + rand() * 80) {
+				dustStar(s, 15 + rand() * 8, false);
+			}
+			// faint far dust: extra sub-threshold stars so the plane never
+			// reads sparse between the clusters
+			for (s = 20 + rand() * 30; s < length; s += 8 + rand() * 11) {
+				dustStar(s, 7 - 3 * (s / length), false, true);
+			}
+			// small open clusters: a few stars sharing one birthplace
+			for (var ci = 0; ci < 2; ci++) {
+				var ct = 120 + rand() * Math.max(0, length - 240);
+				var cn = 3 + Math.floor(rand() * 3);
+				for (var ck = 0; ck < cn; ck++) {
+					dustStar(ct + rand() * 14 - 7, 3 + rand() * 3, ck === 0 && rand() < 0.5);
+				}
+			}
+
+			// beacon stars drifting between the stops, parked off the core
+			// line inside the band
+			while (decoEl.firstChild) decoEl.removeChild(decoEl.firstChild);
+			for (var gi = 0; gi < pts.length - 2; gi++) {
+				var ga = pts[gi];
+				var gb = pts[gi + 1];
+				var mid = {
+					x: (ga.x + gb.x) / 2 + (gi % 2 === 0 ? DENT : -DENT) / 2,
+					y: (ga.y + gb.y) / 2,
+				};
+				var gtx = gb.x - ga.x;
+				var gty = gb.y - ga.y;
+				var gtl = Math.hypot(gtx, gty) || 1;
+				var off = (10 + rand() * 6) * (gi % 2 === 0 ? 1 : -1);
+				var cx = mid.x + (-gty / gtl) * off;
+				var cy = mid.y + (gtx / gtl) * off;
+				var g = document.createElementNS(SVG_NS, 'g');
+				// beacon star: soft halo + bright sparkle, slow pulse
+				var halo = document.createElementNS(SVG_NS, 'circle');
+				halo.setAttribute('cx', String(cx));
+				halo.setAttribute('cy', String(cy));
+				halo.setAttribute('r', String(7 + rand() * 2));
+				halo.setAttribute('fill', 'var(--accent)');
+				halo.setAttribute('opacity', '.12');
+				halo.setAttribute('filter', 'url(#traj-blur-sm)');
+				var core = document.createElementNS(SVG_NS, 'circle');
+				core.setAttribute('cx', String(cx));
+				core.setAttribute('cy', String(cy));
+				core.setAttribute('r', String(2.2 + rand() * 0.8));
+				core.setAttribute('fill', 'url(#dust-accent)');
+				var spark = document.createElementNS(SVG_NS, 'path');
+				spark.setAttribute('d', SPARKLE);
+				spark.setAttribute(
+					'transform',
+					'translate(' + cx + ' ' + cy + ') rotate(' + rand() * 90 + ') scale(' + (5 + rand() * 1.5) + ')'
+				);
+				spark.setAttribute('fill', 'url(#dust-accent)');
+				var sop = 0.5 + rand() * 0.12;
+				spark.style.setProperty('opacity', sop.toFixed(2));
+				if (!prefersReducedMotion()) {
+					spark.animate(
+						[{ opacity: sop }, { opacity: sop * 0.6 }, { opacity: sop }],
+						{ duration: 4200, delay: -rand() * 4200, iterations: Infinity, easing: 'ease-in-out' }
+					);
+				}
+				g.appendChild(halo);
+				g.appendChild(core);
+				g.appendChild(spark);
+				decoEl.appendChild(g);
+			}
+		}
+
+		draw();
+		new ResizeObserver(function () {
+			draw();
+		}).observe(planeEl);
+
+		// fade the trail in when the section arrives
+		var io = new IntersectionObserver(
+			function (entries) {
+				entries.forEach(function (entry) {
+					if (entry.isIntersecting) {
+						trailEl.classList.add('trail-in');
+						io.disconnect();
+					}
+				});
 			},
-			{ threshold: 0.35 }
+			{ threshold: 0.12 }
 		);
-		for (const row of rows) io.observe(row);
-	}
+		io.observe(trailEl);
+	})();
 </script>
