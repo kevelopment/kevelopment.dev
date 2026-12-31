@@ -112,8 +112,11 @@
 			const styles = getComputedStyle(document.documentElement);
 			const accent = styles.getPropertyValue('--accent').trim();
 			const secondary = styles.getPropertyValue('--secondary').trim();
-			if (accent) colors.accent = accent;
-			if (secondary) colors.secondary = secondary;
+			const background = styles.getPropertyValue('--background').trim();
+			if (accent)
+				colors.accent = lightMode && background ? mixHex(accent, background, 0.45) : accent;
+			if (secondary)
+				colors.secondary = lightMode && background ? mixHex(secondary, background, 0.45) : secondary;
 		};
 		let lightMode = false;
 
@@ -143,17 +146,28 @@
 			return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`;
 		}
 
+		// t = share of `a`; used to wash light-mode tints toward the
+		// background so the field reads as faint breath instead of grit
+		function mixHex(a: string, b: string, t: number): string {
+			const ca = hexToRgb(a);
+			const cb = hexToRgb(b);
+			const m = ca.map((v, i) => Math.round(v * t + cb[i] * (1 - t)));
+			return '#' + m.map((v) => v.toString(16).padStart(2, '0')).join('');
+		}
+
 		function readColors() {
 			const styles = getComputedStyle(document.documentElement);
-			colors.accent = styles.getPropertyValue('--accent').trim() || colors.accent;
-			colors.secondary = styles.getPropertyValue('--secondary').trim() || colors.secondary;
-			colors.starlight = styles.getPropertyValue('--foreground').trim() || colors.starlight;
 			lightMode = document.documentElement.dataset.theme !== 'dark';
+			const background = styles.getPropertyValue('--background').trim();
+			const fg = styles.getPropertyValue('--foreground').trim();
+			colors.starlight =
+				(fg ? (lightMode && background ? mixHex(fg, background, 0.35) : fg) : colors.starlight) ||
+				colors.starlight;
 			readTints();
 		}
 
 		function starAlpha() {
-			return (0.25 + Math.random() * 0.55) * (lightMode ? 0.85 : 1);
+			return (0.25 + Math.random() * 0.55) * (lightMode ? 0.6 : 1);
 		}
 
 		function seed() {
@@ -273,25 +287,42 @@
 					const d = Math.hypot(dx, dy);
 					const inWell = wellOn && mouse.active && d < GRAVITY_RADIUS && d > 0.01;
 					if (inWell) {
-						// elliptical orbits with the cursor at one focus: each
-						// captured star settles onto its own ellipse, sized and
-						// oriented once so the path never jumps mid-flight
+						// elliptical orbits with the cursor at one focus. The
+						// ellipse is aligned with the star's approach direction
+						// so it falls straight in toward the cursor instead of
+						// curving to intercept an off-axis orbit point
 						if (s.orbR === 0) {
 							s.orbR = 34 + Math.random() * 56;
 							s.orbE = 0.25 + Math.random() * 0.3;
-							s.orbO = Math.random() * Math.PI * 2;
+							s.orbO = 0;
 							s.orbA = Math.atan2(s.y - mouse.y, s.x - mouse.x);
 						}
 						// slow ramp-up: the well's influence eases in per star
-						// so nothing lurches the moment it enters
-						s.wellT += (1 - s.wellT) * 0.04;
-						// Kepler-ish pacing: tighter orbits sweep faster
-						s.orbA += s.dir * (6.5 / Math.pow(s.orbR, 1.5)) * s.wellT;
+						// over a few seconds so an approaching cursor draws
+						// a far star in gradually instead of snapping it into
+						// orbit
+						s.wellT += (1 - s.wellT) * 0.018;
+						// how close the star is to its own orbit (0 = far off the
+						// ellipse, 1 = settled onto it). Both the sweep and the
+						// pull ease in with this, so the far approach is a straight
+						// radial fall and the orbit only sweeps once settled.
+						const gap = Math.abs(d - s.orbR);
+						const near = Math.max(0, 1 - gap / 60);
+						// Kepler-ish pacing: tighter orbits sweep faster; scaled by
+						// proximity so a falling-in star isn't dragged around the
+						// cursor before it has settled onto its ellipse
+						s.orbA += s.dir * (6.5 / Math.pow(s.orbR, 1.5)) * s.wellT * near;
 						const p = s.orbR * (1 - s.orbE * s.orbE);
 						const r = p / (1 + s.orbE * Math.cos(s.orbA));
 						const tx = mouse.x + r * Math.cos(s.orbA + s.orbO);
 						const ty = mouse.y + r * Math.sin(s.orbA + s.orbO);
-						const ease = 0.12 * s.wellT;
+						// softened-gravity falloff (a = GM/(r^2 + s^2)): the pull
+						// weakens with the square of the cursor distance, so far
+						// stars are drawn in slowly and near ones engage first.
+						// The orbit's speed is the Kepler term above, untouched.
+						const soft = GRAVITY_RADIUS;
+						const fall = (soft * soft) / (d * d + soft * soft);
+						const ease = (0.02 + 0.08 * near) * fall * s.wellT;
 						const ox = (tx - s.x) * ease;
 						const oy = (ty - s.y) * ease;
 						s.x += ox;

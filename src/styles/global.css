@@ -487,3 +487,32 @@
 [data-theme='light'] .chip {
 	border-color: color-mix(in srgb, var(--foreground) 30%, transparent);
 }
+
+/* Light wash for the trajectory's decorative bodies: raw --accent /
+   --foreground read as hard specks and hard spheres on a pale surface.
+   Desaturate + lift the planet discs, mix the dust and beacon inks
+   toward the background so the stellar field keeps its hue without
+   the glare. Unscoped for the same reason as the rules above. */
+[data-theme='light'] .traj-wrap .traj-node {
+	filter: saturate(0.62) brightness(1.22) contrast(0.85);
+}
+[data-theme='light'] .traj-wrap .traj-ping {
+	background-color: color-mix(in srgb, var(--accent) 50%, var(--background));
+}
+[data-theme='light'] #dust-starlight stop {
+	stop-color: color-mix(in srgb, var(--foreground) 30%, var(--background));
+}
+[data-theme='light'] #dust-accent stop {
+	stop-color: color-mix(in srgb, var(--accent) 58%, var(--background));
+}
+/* light CTA pills: raw --accent fills read as near-black teal on the pale
+   surface; mix toward the background and the pill keeps its identity at
+   ~4.7:1 against its own label text (WCAG AA) */
+[data-theme='light'] a.bg-accent,
+[data-theme='light'] button.bg-accent {
+	background-color: color-mix(in srgb, var(--accent) 78%, var(--background));
+}
+[data-theme='light'] a.bg-accent:hover,
+[data-theme='light'] button.bg-accent:hover {
+	background-color: color-mix(in srgb, var(--accent) 88%, var(--background));
+}
