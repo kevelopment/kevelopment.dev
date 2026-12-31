@@ -201,10 +201,8 @@ const links = [
 		var glass = division.querySelector('.morph-glass');
 		var rim = division.querySelector('.morph-path');
 
-		// touch and reduced-motion users always get the divided header
-		var still =
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-			window.matchMedia('(hover: none)').matches;
+		// reduced-motion users skip the morph and get the divided header
+		var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		// ---- cell division ----
 		// Three bodies start stacked inside the logo pill and pull apart. Where
